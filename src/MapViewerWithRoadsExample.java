@@ -22,10 +22,11 @@ import java.util.Set;
 
 public class MapViewerWithRoadsExample {
 
+    static JXMapViewer mapViewer = new JXMapViewer();
     public static void main(String[] args) {
         SwingUtilities.invokeLater(() -> {
             // Setup JXMapViewer
-            JXMapViewer mapViewer = new JXMapViewer();
+            
             mapViewer.setTileFactory(new DefaultTileFactory(new OSMTileFactoryInfo()));
 
             // Set the zoom level and center position
@@ -33,23 +34,6 @@ public class MapViewerWithRoadsExample {
             GeoPosition maastricht = new GeoPosition(50.8513682, 5.6909725);
             mapViewer.setAddressLocation(maastricht);
 
-            // Define waypoints
-            GeoPosition waypoint1 = new GeoPosition(50.8513682, 5.6909725);
-            GeoPosition waypoint2 = new GeoPosition(50.857898, 5.690973);
-            Set<Waypoint> waypoints = new HashSet<>();
-            waypoints.add(new DefaultWaypoint(waypoint1));
-            waypoints.add(new DefaultWaypoint(waypoint2));
-
-            WaypointPainter<Waypoint> waypointPainter = new WaypointPainter<>();
-            waypointPainter.setWaypoints(waypoints);
-
-            // Define the road
-            List<GeoPosition> roadTrack = Arrays.asList(waypoint1, waypoint2);
-            RoadPainter roadPainter = new RoadPainter(roadTrack);
-
-            // Combine waypoint and road painters
-            CompoundPainter<JXMapViewer> painter = new CompoundPainter<>(waypointPainter, roadPainter);
-            mapViewer.setOverlayPainter(painter);
 
             // Setup JFrame
             JFrame frame = new JFrame("Map Viewer with Roads Example");
@@ -58,11 +42,13 @@ public class MapViewerWithRoadsExample {
             frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
             frame.setLocationRelativeTo(null);
             frame.setVisible(true);
+            //RoadPainter roadPainter = new RoadPainter
+            
         });
     }
 
     // RoadPainter class
-    static class RoadPainter implements Painter<JXMapViewer> {
+    public static class RoadPainter implements Painter<JXMapViewer> {
         private List<GeoPosition> track;
 
         public RoadPainter(List<GeoPosition> track) {
@@ -104,6 +90,26 @@ public class MapViewerWithRoadsExample {
                 lastX = (int) pt.getX();
                 lastY = (int) pt.getY();
             }
+        }
+        public static void drawPath(long lat1, long long1, long lat2, long long2) {
+             // Define waypoints
+             GeoPosition waypoint1 = new GeoPosition(lat1, long1);
+             GeoPosition waypoint2 = new GeoPosition(lat2, long2);
+             Set<Waypoint> waypoints = new HashSet<>();
+             waypoints.add(new DefaultWaypoint(waypoint1));
+             waypoints.add(new DefaultWaypoint(waypoint2));
+ 
+             WaypointPainter<Waypoint> waypointPainter = new WaypointPainter<>();
+             waypointPainter.setWaypoints(waypoints);
+ 
+             // Define the road
+             List<GeoPosition> roadTrack = Arrays.asList(waypoint1, waypoint2);
+             RoadPainter roadPainter = new RoadPainter(roadTrack);
+ 
+             // Combine waypoint and road painters
+             CompoundPainter<JXMapViewer> painter = new CompoundPainter<>(waypointPainter, roadPainter);
+             mapViewer.setOverlayPainter(painter);
+            
         }
     }
 }
