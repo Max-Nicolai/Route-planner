@@ -1,0 +1,56 @@
+import java.lang.Math;
+
+
+public class DistanceCalculator {
+
+    static double lat1 = 50.8513682; // Latitude of first postal code
+    static double lon1 = 5.6909725; // Longitude of first postal code
+    static double lat2 = 50.47898; // Latitude of second postal code
+    static double lon2 = 5.590973;
+
+    // Radius of the Earth in kilometers
+    private static final double EARTH_RADIUS = 6371; 
+
+    // Function to calculate distance using Haversine formula
+    public static double calculateDistance(double lat1, double lon1, double lat2, double lon2) {
+        // Convert latitude and longitude from degrees to radians
+        lat1 = Math.toRadians(lat1);
+        lon1 = Math.toRadians(lon1);
+        lat2 = Math.toRadians(lat2);
+        lon2 = Math.toRadians(lon2);
+
+        // Haversine formula
+        double dlon = lon2 - lon1;
+        double dlat = lat2 - lat1;
+        double a = Math.pow(Math.sin(dlat / 2), 2) + Math.cos(lat1) * Math.cos(lat2) * Math.pow(Math.sin(dlon / 2), 2);
+        double c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+        double distance = EARTH_RADIUS * c;
+
+        return distance;
+    }
+
+    public static void main(String[] args) {
+        // Example coordinates for two postal codes in Maastricht
+         // Longitude of second postal code
+
+        // Calculate distance
+        double distance = calculateDistance(lat1, lon1, lat2, lon2);
+
+        MapViewerWithRoadsExample.drawPath(lat1, lon1, lat2, lon2);
+
+        // Output distance
+    }
+
+    public static double getlat1(){
+        return lat1;
+    }
+    public static double getlat2(){
+        return lat2;
+    }
+    public static double getlon1(){
+        return lon1;
+    }
+    public static double getlon2(){
+        return lon2;
+    }
+}
