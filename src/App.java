@@ -1,6 +1,6 @@
 public class App {
     public static void main(String[] args) {
-        MainFrame frame = new MainFrame();
+        NewJFrame frame = new NewJFrame();
         frame.setVisible(true);
     }
 }
