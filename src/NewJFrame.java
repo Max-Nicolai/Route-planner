@@ -3,6 +3,9 @@
  * Click nbfs://nbhost/SystemFileSystem/Templates/GUIForms/JFrame.java to edit this template
  */
 
+import java.awt.event.ActionEvent;
+import java.awt.event.ActionListener;
+
 /**
  *
  * @author user
@@ -95,6 +98,15 @@ public class NewJFrame extends javax.swing.JFrame {
         jButton1.setForeground(new java.awt.Color(242, 242, 242));
         jButton1.setText("Submit");
         jButton1.setHorizontalTextPosition(javax.swing.SwingConstants.CENTER);
+
+        jButton1.addActionListener(new ActionListener(){
+                public void actionPerformed(ActionEvent e){
+                        String firstPostcode = jTextField1.getText();
+                        String secondPostcode = jTextField3.getText();
+
+        
+                }
+        });
 
         jTextField3.setBackground(new java.awt.Color(102, 102, 102));
 
