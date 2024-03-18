@@ -25,6 +25,14 @@ public class MapViewerWithRoadsExample {
     static JXMapViewer mapViewer = new JXMapViewer();
 
     public static void main(String[] args) {
+
+    }
+
+    public JXMapViewer getMapViewer() {
+        return mapViewer;
+    }
+
+    public static void initializeMap() {
         SwingUtilities.invokeLater(() -> {
             mapViewer.setTileFactory(new DefaultTileFactory(new OSMTileFactoryInfo()));
             mapViewer.setZoom(10);
@@ -39,11 +47,15 @@ public class MapViewerWithRoadsExample {
             frame.setVisible(true);
 
             // This call should be replaced with the actual coordinates you wish to draw
-            // For demonstration, it's set to static coordinates            
-            drawPath(DistanceCalculator.getlat1(), DistanceCalculator.getlon1(), DistanceCalculator.getlat2(), DistanceCalculator.getlon2());
-            System.out.println("Distance between the two postal codes: " + DistanceCalculator.calculateDistance(DistanceCalculator.getlat1(), DistanceCalculator.getlon1(), DistanceCalculator.getlat2(), DistanceCalculator.getlon2()) + " km");
+            // For demonstration, it's set to static coordinates
+            drawPath(DistanceCalculator.getlat1(), DistanceCalculator.getlon1(), DistanceCalculator.getlat2(),
+                    DistanceCalculator.getlon2());
+            System.out.println("Distance between the two postal codes: "
+                    + DistanceCalculator.calculateDistance(DistanceCalculator.getlat1(), DistanceCalculator.getlon1(),
+                            DistanceCalculator.getlat2(), DistanceCalculator.getlon2())
+                    + " km");
 
-            //drawPath(50.8513682, 5.6909725, 50.857898, 5.690973);
+            // drawPath(50.8513682, 5.6909725, 50.857898, 5.690973);
         });
     }
 
