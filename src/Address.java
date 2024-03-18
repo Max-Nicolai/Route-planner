@@ -3,28 +3,27 @@ import java.io.InputStreamReader;
 import java.io.OutputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
-import java.io.BufferedReader;
 import java.io.IOException;
-import java.io.InputStreamReader;
-import java.io.OutputStream;
-import java.net.HttpURLConnection;
-import java.net.URL;
 
-public class SingleAddress {
+public class Address {
     public String postcode;
     public String latitude;
     public String longitude;
 
-    public SingleAddress(String postcode) {
-
+    public Address(String postcode) {
+        try {
+            getPosition(postcode);
+        } catch (Exception e) {
+            System.out.println("Error: " + e);
+        }
     }
 
-    public String getPosition(String postcode) throws IOException {
+    public void getPosition(String postcode) throws IOException {
         String result;
 
         // URL and JSON payload
         String url = "https://computerscience.dacs.unimaas.nl/get_coordinates";
-        String jsonInputString = "{\"postcode\": \"6229EN\"}";
+        String jsonInputString = "{\"postcode\":" + "\"" + postcode + "\"}";
 
         // Create URL object
         URL urlObj = new URL(url);
@@ -56,7 +55,6 @@ public class SingleAddress {
             while ((responseLine = br.readLine()) != null) {
                 response.append(responseLine.trim());
             }
-            // System.out.println("Response Body: " + response.toString());
             result = response.toString();
         }
 
@@ -73,22 +71,12 @@ public class SingleAddress {
             }
         }
 
-        // System.out.println(latitude);
-        // Disconnect the connection
         connection.disconnect();
-
-        return result;
     }
 
     public static void main(String[] args) {
-        try {
-            SingleAddress sa = new SingleAddress("pddd");
-            sa.getPosition("FJ");
-
-            System.out.println(sa.latitude);
-            System.out.println(sa.longitude);
-        } catch (Exception e) {
-            // TODO: handle exception
-        }
+        Address address = new Address("6229EN");
+        System.out.println(address.latitude);
+        System.out.println(address.longitude);
     }
 }
