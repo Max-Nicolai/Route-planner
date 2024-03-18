@@ -29,27 +29,37 @@ public class DistanceCalculator {
     }
 
     public static void main(String[] args) {
-
+        DistanceCalculator distanceCalculator = new DistanceCalculator();
+        distanceCalculator.findCoordinates("6221VA");
     }
 
-    public void findCoordinates() {
+    public double[] findCoordinates(String postcode) {
         PostalCodeFinder finder = new PostalCodeFinder("resources/MassZipLatLon.csv");
-        String postalCode = "6211AL"; // Example postal code
-        String[] latLng = finder.findLatLngByPostalCode(postalCode);
+        String[] latLng = finder.findLatLngByPostalCode(postcode);
         if (latLng.length == 2) {
             System.out.println("Latitude: " + latLng[0] + ", Longitude: " + latLng[1]);
         }
+
+        double result[] = new double[2];
+        result[0] = Double.parseDouble(latLng[0]);
+        result[1] = Double.parseDouble(latLng[1]);
+
+        return result;
     }
 
-    public static void init() {
+    public static void init(double latitude0, double longitude0, double latitude1, double longitude1) {
         // Example coordinates for two postal codes in Maastricht
         // Longitude of second postal code
+        lat1 = latitude0;
+        lat2 = latitude1;
+        lon1 = longitude0;
+        lon2 = longitude1;
 
         // Calculate distance
-        double distance = calculateDistance(lat1, lon1, lat2, lon2);
+        double distance = calculateDistance(latitude0, longitude0, latitude1, longitude1);
 
         MapViewerWithRoadsExample.initializeMap();
-        MapViewerWithRoadsExample.drawPath(lat1, lon1, lat2, lon2);
+        MapViewerWithRoadsExample.drawPath(latitude0, longitude0, latitude1, longitude1);
 
         // Output distance
     }

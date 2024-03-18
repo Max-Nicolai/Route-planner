@@ -103,13 +103,15 @@ public class NewJFrame extends javax.swing.JFrame {
                 jButton1.addActionListener(new ActionListener() {
                         @Override
                         public void actionPerformed(ActionEvent e) {
-                                String firstPostcode = jTextField1.getText();
-                                String secondPostcode = jTextField3.getText();
+                                String firstPostcode = jTextField1.getText().trim();
+                                String secondPostcode = jTextField3.getText().trim();
                                 // check if input is valid
 
                                 DistanceCalculator distanceCalculator = new DistanceCalculator();
-                                distanceCalculator.findCoordinates()
-                                distanceCalculator.init();
+                                double[] coordinates0 = distanceCalculator.findCoordinates(firstPostcode);
+                                double[] coordinates1 = distanceCalculator.findCoordinates(secondPostcode);
+                                distanceCalculator.init(coordinates0[0], coordinates0[1], coordinates1[0],
+                                                coordinates1[1]);
                         }
                 });
 
