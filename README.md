@@ -1,6 +1,20 @@
-## Getting Started
+## Application description
 
-Welcome to the VS Code Java world. Here is a guideline to help you get started to write Java code in Visual Studio Code.
+Transitor app allows to calculate the distance between any two postcode and time it would take to traverse this disatance.
+## How to set up the project if you are using IntelliJ
+
+- go to the `lib` folder in the root directory of the project
+- right click on `jxmapviewer.jar` file
+- select "Add As Library" 
+- in the dialog window click Ok
+- do the same steps with `gson-2.10.1.jar` library.
+
+## How to add libraries if you are using VSCode and library imports don't work
+
+- go to java project tab on the bottom left
+- select reference libraries 
+- add files from `lib` folder to reference libraries by clicking on plus icon
+
 
 ## Folder Structure
 
@@ -8,11 +22,6 @@ The workspace contains two folders by default, where:
 
 - `src`: the folder to maintain sources
 - `lib`: the folder to maintain dependencies
-
-## How to set up jxmapviewer library
-
-- go to java project tab on the bottom left
-- select reference libraries and add two files in lib directory
 
 Meanwhile, the compiled output files will be generated in the `bin` folder by default.
 
