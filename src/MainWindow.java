@@ -7,6 +7,7 @@ import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.text.DecimalFormat;
 import java.awt.BorderLayout;
+import java.util.ArrayList;
 
 import javax.swing.JPanel;
 
@@ -122,6 +123,22 @@ public class MainWindow extends javax.swing.JFrame {
                                                 DistanceCalculator.getlon1(),
                                                 DistanceCalculator.getlat2(),
                                                 DistanceCalculator.getlon2());
+
+                                //draw exact path
+                                PathCalculator exactPath = new PathCalculator();
+                                Pair<ArrayList<Pair<Double, Double>>, Double> res = exactPath.getPath(
+                                        new Pair<>(coordinates0[0], coordinates0[1]), new Pair<>(coordinates1[0], coordinates1[1])
+                                );
+
+                                for (int i = 0; i < res.first.size() - 1; i++)
+                                {
+                                        MapViewer.drawPath(
+                                                res.first.get(i).first,
+                                                res.first.get(i).second,
+                                                res.first.get(i+1).first,
+                                                res.first.get(i+1).second
+                                        );
+                                }
 
                                 // calculate and display the distance between two points
 
