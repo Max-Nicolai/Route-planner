@@ -14,6 +14,7 @@ import javax.swing.*;
 import javax.swing.event.MouseInputListener;
 import java.awt.*;
 import java.awt.geom.Point2D;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashSet;
 import java.util.List;
@@ -23,12 +24,16 @@ public class MapViewer {
 
     static JXMapViewer mapViewer = new JXMapViewer();
     static JPanel mapPanel = new JPanel();
+    static Set<Waypoint> waypoints = new HashSet<>();
+    static List<GeoPosition> roadTrack;
 
     public static void main(String[] args) {
         initializeMap();
     }
 
     public static JPanel initializeMap() {
+        roadTrack = new ArrayList<>();
+
         SwingUtilities.invokeLater(() -> {
             mapViewer.setTileFactory(new DefaultTileFactory(new OSMTileFactoryInfo()));
             mapViewer.setZoom(6);
@@ -83,17 +88,27 @@ public class MapViewer {
         }
     }
 
-    public static void drawPath(double lat1, double lon1, double lat2, double lon2) {
+    public static void drawPath(double lat1, double lon1, double lat2, double lon2, boolean isFirstIndex,
+            boolean isLastIndex) {
+
         GeoPosition waypoint1 = new GeoPosition(lat1, lon1);
         GeoPosition waypoint2 = new GeoPosition(lat2, lon2);
-        Set<Waypoint> waypoints = new HashSet<>();
-        waypoints.add(new DefaultWaypoint(waypoint1));
-        waypoints.add(new DefaultWaypoint(waypoint2));
+        if (isFirstIndex) {
+            waypoints.add(new DefaultWaypoint(waypoint1));
+        }
+        if (isLastIndex) {
+            waypoints.add(new DefaultWaypoint(waypoint2));
+        }
 
         WaypointPainter<Waypoint> waypointPainter = new WaypointPainter<>();
         waypointPainter.setWaypoints(waypoints);
 
-        List<GeoPosition> roadTrack = Arrays.asList(waypoint1, waypoint2);
+        // List<GeoPosition> roadTrack = Arrays.asList(waypoint1, waypoint2);
+        // roadTrack = Arrays.asList(waypoint1, waypoint2);
+
+        List<GeoPosition> newWaypoints = Arrays.asList(waypoint1, waypoint2);
+        roadTrack.addAll(newWaypoints);
+
         RoadPainter roadPainter = new RoadPainter(roadTrack);
         CompoundPainter<JXMapViewer> painter = new CompoundPainter<>(waypointPainter, roadPainter);
         mapViewer.setOverlayPainter(painter);

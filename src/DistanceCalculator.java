@@ -53,7 +53,7 @@ public class DistanceCalculator {
         double distance = calculateDistance(latitude0, longitude0, latitude1, longitude1);
 
         MapViewer.initializeMap();
-        MapViewer.drawPath(latitude0, longitude0, latitude1, longitude1);
+        // MapViewer.drawPath(latitude0, longitude0, latitude1, longitude1);
 
         // Output distance
     }

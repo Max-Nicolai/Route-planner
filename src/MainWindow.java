@@ -122,22 +122,23 @@ public class MainWindow extends javax.swing.JFrame {
                                 MapViewer.drawPath(DistanceCalculator.getlat1(),
                                                 DistanceCalculator.getlon1(),
                                                 DistanceCalculator.getlat2(),
-                                                DistanceCalculator.getlon2());
+                                                DistanceCalculator.getlon2(), false, false);
 
-                                //draw exact path
+                                // draw exact path
                                 PathCalculator exactPath = new PathCalculator();
                                 Pair<ArrayList<Pair<Double, Double>>, Double> res = exactPath.getPath(
-                                        new Pair<>(coordinates0[0], coordinates0[1]), new Pair<>(coordinates1[0], coordinates1[1])
-                                );
+                                                new Pair<>(coordinates0[0], coordinates0[1]),
+                                                new Pair<>(coordinates1[0], coordinates1[1]));
 
-                                for (int i = 0; i < res.first.size() - 1; i++)
-                                {
+                                for (int i = 0; i < res.first.size() - 1; i++) {
+                                        boolean isFirstIndex = i == 0 ? true : false;
+                                        boolean isLastIndex = i == res.first.size() - 1 ? true : false;
+
                                         MapViewer.drawPath(
-                                                res.first.get(i).first,
-                                                res.first.get(i).second,
-                                                res.first.get(i+1).first,
-                                                res.first.get(i+1).second
-                                        );
+                                                        res.first.get(i).first,
+                                                        res.first.get(i).second,
+                                                        res.first.get(i + 1).first,
+                                                        res.first.get(i + 1).second, isFirstIndex, isLastIndex);
                                 }
 
                                 // calculate and display the distance between two points
