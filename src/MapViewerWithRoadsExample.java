@@ -1,9 +1,7 @@
 import org.jxmapviewer.JXMapViewer;
 import org.jxmapviewer.OSMTileFactoryInfo;
-import org.jxmapviewer.input.CenterMapListener;
-import org.jxmapviewer.input.PanKeyListener;
 import org.jxmapviewer.input.PanMouseInputListener;
-import org.jxmapviewer.input.ZoomMouseWheelListenerCursor;
+import org.jxmapviewer.input.ZoomMouseWheelListenerCenter;
 import org.jxmapviewer.painter.CompoundPainter;
 import org.jxmapviewer.painter.Painter;
 import org.jxmapviewer.viewer.DefaultTileFactory;
@@ -13,6 +11,7 @@ import org.jxmapviewer.viewer.Waypoint;
 import org.jxmapviewer.viewer.WaypointPainter;
 
 import javax.swing.*;
+import javax.swing.event.MouseInputListener;
 import java.awt.*;
 import java.awt.geom.Point2D;
 import java.util.Arrays;
@@ -23,40 +22,41 @@ import java.util.Set;
 public class MapViewerWithRoadsExample {
 
     static JXMapViewer mapViewer = new JXMapViewer();
+    static JPanel mapPanel = new JPanel();
 
     public static void main(String[] args) {
-
+        initializeMap();
     }
 
-    public JXMapViewer getMapViewer() {
-        return mapViewer;
-    }
-
-    public static void initializeMap() {
+    public static JPanel initializeMap() {
         SwingUtilities.invokeLater(() -> {
             mapViewer.setTileFactory(new DefaultTileFactory(new OSMTileFactoryInfo()));
-            mapViewer.setZoom(10);
+            mapViewer.setZoom(6);
             GeoPosition maastricht = new GeoPosition(50.8513682, 5.6909725);
             mapViewer.setAddressLocation(maastricht);
 
-            JFrame frame = new JFrame("Map Viewer with Roads Example");
-            frame.getContentPane().add(mapViewer);
-            frame.setSize(800, 600);
-            frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-            frame.setLocationRelativeTo(null);
-            frame.setVisible(true);
-
+            // Map controls
+            MouseInputListener mm = new PanMouseInputListener(mapViewer);
+            mapViewer.addMouseListener(mm);
+            mapViewer.addMouseMotionListener(mm);
+            mapViewer.addMouseWheelListener(new ZoomMouseWheelListenerCenter(mapViewer));
             // This call should be replaced with the actual coordinates you wish to draw
             // For demonstration, it's set to static coordinates
-            drawPath(DistanceCalculator.getlat1(), DistanceCalculator.getlon1(), DistanceCalculator.getlat2(),
-                    DistanceCalculator.getlon2());
+
+            // drawPath(DistanceCalculator.getlat1(), DistanceCalculator.getlon1(),
+            // DistanceCalculator.getlat2(),
+            // DistanceCalculator.getlon2());
+
             System.out.println("Distance between the two postal codes: "
                     + DistanceCalculator.calculateDistance(DistanceCalculator.getlat1(), DistanceCalculator.getlon1(),
                             DistanceCalculator.getlat2(), DistanceCalculator.getlon2())
                     + " km");
 
-            // drawPath(50.8513682, 5.6909725, 50.857898, 5.690973);
+            // Add mapViewer to mapPanel
+            mapPanel.setLayout(new BorderLayout());
+            mapPanel.add(mapViewer, BorderLayout.CENTER);
         });
+        return mapPanel;
     }
 
     public static class RoadPainter implements Painter<JXMapViewer> {
@@ -106,8 +106,12 @@ public class MapViewerWithRoadsExample {
 
         List<GeoPosition> roadTrack = Arrays.asList(waypoint1, waypoint2);
         RoadPainter roadPainter = new RoadPainter(roadTrack);
-
         CompoundPainter<JXMapViewer> painter = new CompoundPainter<>(waypointPainter, roadPainter);
         mapViewer.setOverlayPainter(painter);
+        // Center the map to be in between the two points
+        double middleLat = (lat1 + lat2) / 2;
+        double middleLong = (lon1 + lon2) / 2;
+        GeoPosition middlepoint = new GeoPosition(middleLat, middleLong);
+        mapViewer.setAddressLocation(middlepoint);
     }
 }
