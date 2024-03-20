@@ -19,7 +19,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
-public class MapViewerWithRoadsExample {
+public class MapViewer {
 
     static JXMapViewer mapViewer = new JXMapViewer();
     static JPanel mapPanel = new JPanel();

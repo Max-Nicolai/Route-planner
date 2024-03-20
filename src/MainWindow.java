@@ -10,12 +10,12 @@ import java.awt.BorderLayout;
 
 import javax.swing.JPanel;
 
-public class MainFrame extends javax.swing.JFrame {
+public class MainWindow extends javax.swing.JFrame {
 
         /**
          * Creates new form NewJFrame
          */
-        public MainFrame() {
+        public MainWindow() {
                 initComponents();
         }
 
@@ -118,7 +118,7 @@ public class MainFrame extends javax.swing.JFrame {
 
                                 // draw a line marking a path between two points
 
-                                MapViewerWithRoadsExample.drawPath(DistanceCalculator.getlat1(),
+                                MapViewer.drawPath(DistanceCalculator.getlat1(),
                                                 DistanceCalculator.getlon1(),
                                                 DistanceCalculator.getlat2(),
                                                 DistanceCalculator.getlon2());
@@ -212,7 +212,7 @@ public class MainFrame extends javax.swing.JFrame {
                 jPanel4.setLayout(new BorderLayout());
                 jPanel4.setPreferredSize(new java.awt.Dimension(800, 600));
 
-                JPanel mapPanel = MapViewerWithRoadsExample.initializeMap(); // Call the initializeMap method
+                JPanel mapPanel = MapViewer.initializeMap(); // Call the initializeMap method
                 jPanel4.add(mapPanel);
 
                 javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
@@ -287,16 +287,16 @@ public class MainFrame extends javax.swing.JFrame {
                                 }
                         }
                 } catch (ClassNotFoundException ex) {
-                        java.util.logging.Logger.getLogger(MainFrame.class.getName())
+                        java.util.logging.Logger.getLogger(MainWindow.class.getName())
                                         .log(java.util.logging.Level.SEVERE, null, ex);
                 } catch (InstantiationException ex) {
-                        java.util.logging.Logger.getLogger(MainFrame.class.getName())
+                        java.util.logging.Logger.getLogger(MainWindow.class.getName())
                                         .log(java.util.logging.Level.SEVERE, null, ex);
                 } catch (IllegalAccessException ex) {
-                        java.util.logging.Logger.getLogger(MainFrame.class.getName())
+                        java.util.logging.Logger.getLogger(MainWindow.class.getName())
                                         .log(java.util.logging.Level.SEVERE, null, ex);
                 } catch (javax.swing.UnsupportedLookAndFeelException ex) {
-                        java.util.logging.Logger.getLogger(MainFrame.class.getName())
+                        java.util.logging.Logger.getLogger(MainWindow.class.getName())
                                         .log(java.util.logging.Level.SEVERE, null, ex);
                 }
                 // </editor-fold>
@@ -304,7 +304,7 @@ public class MainFrame extends javax.swing.JFrame {
                 /* Create and display the form */
                 java.awt.EventQueue.invokeLater(new Runnable() {
                         public void run() {
-                                new MainFrame().setVisible(true);
+                                new MainWindow().setVisible(true);
                         }
                 });
         }
