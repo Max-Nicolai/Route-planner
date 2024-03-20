@@ -103,19 +103,44 @@ public class MapViewer {
         WaypointPainter<Waypoint> waypointPainter = new WaypointPainter<>();
         waypointPainter.setWaypoints(waypoints);
 
-        // List<GeoPosition> roadTrack = Arrays.asList(waypoint1, waypoint2);
-        // roadTrack = Arrays.asList(waypoint1, waypoint2);
-
+        // draw the line between waypoints
         List<GeoPosition> newWaypoints = Arrays.asList(waypoint1, waypoint2);
         roadTrack.addAll(newWaypoints);
-
         RoadPainter roadPainter = new RoadPainter(roadTrack);
         CompoundPainter<JXMapViewer> painter = new CompoundPainter<>(waypointPainter, roadPainter);
         mapViewer.setOverlayPainter(painter);
+
         // Center the map to be in between the two points
         double middleLat = (lat1 + lat2) / 2;
         double middleLong = (lon1 + lon2) / 2;
         GeoPosition middlepoint = new GeoPosition(middleLat, middleLong);
         mapViewer.setAddressLocation(middlepoint);
     }
+
+    public static void drawStraightPath() {
+        MapViewer.drawPath(DistanceCalculator.getlat1(),
+                DistanceCalculator.getlon1(),
+                DistanceCalculator.getlat2(),
+                DistanceCalculator.getlon2(), true, true);
+    }
+
+    public static void drawExactPath(double[] coordinates0, double[] coordinates1) {
+        PathCalculator exactPath = new PathCalculator();
+        Pair<ArrayList<Pair<Double, Double>>, Double> res = exactPath.getPath(
+                new Pair<>(coordinates0[0], coordinates0[1]),
+                new Pair<>(coordinates1[0], coordinates1[1]));
+
+        for (int i = 1; i < res.first.size() - 1; i++) {
+            boolean isFirstIndex = i == 1 ? true : false;
+            boolean isLastIndex = i == res.first.size() - 2 ? true : false;
+
+            MapViewer.drawPath(
+                    res.first.get(i).first,
+                    res.first.get(i).second,
+                    res.first.get(i + 1).first,
+                    res.first.get(i + 1).second, isFirstIndex, isLastIndex);
+        }
+
+    }
+
 }
