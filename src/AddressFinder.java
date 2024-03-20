@@ -44,7 +44,7 @@ public class AddressFinder {
                 e.printStackTrace();
             }
         }
-
+        
         return latLng != null ? latLng : new String[] { "Latitude not found", "Longitude not found" };
     }
 
@@ -75,6 +75,9 @@ public class AddressFinder {
             byte[] input = jsonInputString.getBytes("utf-8");
             os.write(input, 0, input.length);
         }
+
+        // Get the response code
+        int responseCode = connection.getResponseCode();
 
         // Read the response
         try (BufferedReader br = new BufferedReader(
