@@ -10,7 +10,6 @@ import java.awt.BorderLayout;
 
 import javax.swing.JPanel;
 
-// IMPORTANT: jlabel4 is main label where map is placed
 public class MainFrame extends javax.swing.JFrame {
 
         /**

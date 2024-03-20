@@ -110,7 +110,7 @@ public class NewJFrame extends javax.swing.JFrame {
                                 DistanceCalculator distanceCalculator = new DistanceCalculator();
                                 double[] coordinates0 = distanceCalculator.findCoordinates(firstPostcode);
                                 double[] coordinates1 = distanceCalculator.findCoordinates(secondPostcode);
-                                distanceCalculator.init(coordinates0[0], coordinates0[1], coordinates1[0],
+                                DistanceCalculator.init(coordinates0[0], coordinates0[1], coordinates1[0],
                                                 coordinates1[1]);
                         }
                 });

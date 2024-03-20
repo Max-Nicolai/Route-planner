@@ -28,12 +28,7 @@ public class DistanceCalculator {
         return distance;
     }
 
-    public static void main(String[] args) {
-        DistanceCalculator distanceCalculator = new DistanceCalculator();
-        distanceCalculator.findCoordinates("6221VA");
-    }
-
-    public double[] findCoordinates(String postcode) {
+    public static double[] findCoordinates(String postcode) {
         AddressFinder finder = new AddressFinder("resources/MassZipLatLon.csv");
 
         String[] latLng = finder.findLatLngByPostalCode(postcode);
@@ -49,8 +44,6 @@ public class DistanceCalculator {
     }
 
     public static void init(double latitude0, double longitude0, double latitude1, double longitude1) {
-        // Example coordinates for two postal codes in Maastricht
-        // Longitude of second postal code
         lat1 = latitude0;
         lat2 = latitude1;
         lon1 = longitude0;
