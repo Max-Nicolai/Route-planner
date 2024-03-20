@@ -40,17 +40,6 @@ public class MapViewerWithRoadsExample {
             mapViewer.addMouseListener(mm);
             mapViewer.addMouseMotionListener(mm);
             mapViewer.addMouseWheelListener(new ZoomMouseWheelListenerCenter(mapViewer));
-            // This call should be replaced with the actual coordinates you wish to draw
-            // For demonstration, it's set to static coordinates
-
-            // drawPath(DistanceCalculator.getlat1(), DistanceCalculator.getlon1(),
-            // DistanceCalculator.getlat2(),
-            // DistanceCalculator.getlon2());
-
-            System.out.println("Distance between the two postal codes: "
-                    + DistanceCalculator.calculateDistance(DistanceCalculator.getlat1(), DistanceCalculator.getlon1(),
-                            DistanceCalculator.getlat2(), DistanceCalculator.getlon2())
-                    + " km");
 
             // Add mapViewer to mapPanel
             mapPanel.setLayout(new BorderLayout());

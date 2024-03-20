@@ -2,10 +2,10 @@ import java.lang.Math;
 
 public class DistanceCalculator {
 
-    static double lat1 = 50.8513682; // Latitude of first postal code
-    static double lon1 = 5.6909725; // Longitude of first postal code
-    static double lat2 = 50.47898; // Latitude of second postal code
-    static double lon2 = 5.590973;
+    static double lat1; // Latitude of first postal code
+    static double lon1; // Longitude of first postal code
+    static double lat2;
+    static double lon2;
 
     // Radius of the Earth in kilometers
     private static final double EARTH_RADIUS = 6371;
@@ -34,8 +34,6 @@ public class DistanceCalculator {
     }
 
     public double[] findCoordinates(String postcode) {
-        // PostalCodeFinder finder = new
-        // PostalCodeFinder("resources/MassZipLatLon.csv");
         AddressFinder finder = new AddressFinder("resources/MassZipLatLon.csv");
 
         String[] latLng = finder.findLatLngByPostalCode(postcode);
