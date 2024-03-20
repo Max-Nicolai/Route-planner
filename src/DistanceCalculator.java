@@ -34,7 +34,10 @@ public class DistanceCalculator {
     }
 
     public double[] findCoordinates(String postcode) {
-        PostalCodeFinder finder = new PostalCodeFinder("resources/MassZipLatLon.csv");
+        // PostalCodeFinder finder = new
+        // PostalCodeFinder("resources/MassZipLatLon.csv");
+        AddressFinder finder = new AddressFinder("resources/MassZipLatLon.csv");
+
         String[] latLng = finder.findLatLngByPostalCode(postcode);
         if (latLng.length == 2) {
             System.out.println("Latitude: " + latLng[0] + ", Longitude: " + latLng[1]);
