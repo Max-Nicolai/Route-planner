@@ -80,7 +80,7 @@ public class DistanceCalculator {
     }
 
     public double calculateDistancePath(double[] coordinates0, double[] coordinates1) {
-        PathCalculator exactPath = new PathCalculator();
+        ExactPathCalculator exactPath = new ExactPathCalculator();
         double distance = 0;
         Pair<ArrayList<Pair<Double, Double>>, Double> res = exactPath.getPath(
                 new Pair<>(coordinates0[0], coordinates0[1]),

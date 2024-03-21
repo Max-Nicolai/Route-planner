@@ -4,7 +4,7 @@ import java.io.FileReader;
 import java.io.Reader;
 import java.util.*;
 
-public class PathCalculator {
+public class ExactPathCalculator {
     Gson gson = new Gson();
     HashMap<Long, ArrayList<Long>> nodeAssignment;
     HashMap<Long, Node> idToNode;
@@ -13,12 +13,12 @@ public class PathCalculator {
     ArrayList<Node> nodes = new ArrayList<>();
 
     public static void main(String... args) {
-        PathCalculator m = new PathCalculator();
+        ExactPathCalculator m = new ExactPathCalculator();
         Pair<ArrayList<Pair<Double, Double>>, Double> path = m.getPath(new Pair<>(50.9272391, 5.6877452),
                 new Pair<>(50.7760463, 5.7882736));
     }
 
-    public PathCalculator() {
+    public ExactPathCalculator() {
         try (Reader reader = new FileReader("resources/MapNodes.json")) {
             map = gson.fromJson(reader, MapJson.class);
             idToNode = new HashMap<>();

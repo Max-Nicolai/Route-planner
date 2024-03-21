@@ -130,7 +130,7 @@ public class MapViewer {
 
     // draws path between multiple points
     public static void drawExactPath(double[] coordinates0, double[] coordinates1) {
-        PathCalculator exactPath = new PathCalculator();
+        ExactPathCalculator exactPath = new ExactPathCalculator();
         Pair<ArrayList<Pair<Double, Double>>, Double> res = exactPath.getPath(
                 new Pair<>(coordinates0[0], coordinates0[1]),
                 new Pair<>(coordinates1[0], coordinates1[1]));
