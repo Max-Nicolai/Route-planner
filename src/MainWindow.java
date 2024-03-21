@@ -39,7 +39,7 @@ public class MainWindow extends javax.swing.JFrame {
                 jTextField3 = new javax.swing.JTextField();
                 jLabel6 = new javax.swing.JLabel();
                 jPanel4 = new javax.swing.JPanel();
-                
+
                 setTitle("Transitor-BCS21");
                 setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
                 setBackground(new java.awt.Color(10, 10, 10));
@@ -119,10 +119,10 @@ public class MainWindow extends javax.swing.JFrame {
                                                 coordinates1[1]);
 
                                 // draw a line marking a path between two points
-                                // MapViewer.drawStraightPath();
+                                MapViewer.drawStraightPath();
 
                                 // draw the exact path
-                                MapViewer.drawExactPath(coordinates0, coordinates1);
+                                // MapViewer.drawExactPath(coordinates0, coordinates1);
 
                                 // calculate and display the distance between two points
                                 double distance = DistanceCalculator.calculateDistance(

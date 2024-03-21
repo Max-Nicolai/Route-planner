@@ -71,6 +71,7 @@ public class MapViewer {
             g.dispose();
         }
 
+        // draws the line between two
         private void drawTrack(Graphics2D g, JXMapViewer map) {
             int lastX = 0;
             int lastY = 0;
@@ -91,6 +92,7 @@ public class MapViewer {
     public static void drawPath(double lat1, double lon1, double lat2, double lon2, boolean isFirstIndex,
             boolean isLastIndex) {
 
+        waypoints = new HashSet<>();
         GeoPosition waypoint1 = new GeoPosition(lat1, lon1);
         GeoPosition waypoint2 = new GeoPosition(lat2, lon2);
         if (isFirstIndex) {
@@ -117,6 +119,7 @@ public class MapViewer {
         mapViewer.setAddressLocation(middlepoint);
     }
 
+    // draws path between two points
     public static void drawStraightPath() {
         MapViewer.drawPath(DistanceCalculator.getlat1(),
                 DistanceCalculator.getlon1(),
@@ -124,6 +127,7 @@ public class MapViewer {
                 DistanceCalculator.getlon2(), true, true);
     }
 
+    // draws path between multiple points
     public static void drawExactPath(double[] coordinates0, double[] coordinates1) {
         PathCalculator exactPath = new PathCalculator();
         Pair<ArrayList<Pair<Double, Double>>, Double> res = exactPath.getPath(
