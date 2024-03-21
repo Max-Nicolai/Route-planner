@@ -1,6 +1,6 @@
 # Transitor routing application
 
-Transitor app allows to calculate the distance between any two postcode and time it would take to traverse this disatance.
+Transitor app allows to calculate the distance between any two postcode within Maastricht and time it would take to traverse this distance.
 
 ## How to run it
 
