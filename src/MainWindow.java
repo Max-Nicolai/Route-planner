@@ -188,14 +188,14 @@ public class MainWindow extends javax.swing.JFrame {
                                                                                                                 javax.swing.GroupLayout.PREFERRED_SIZE))
                                                                                 .addGroup(jPanel2Layout
                                                                                                 .createSequentialGroup()
-                                                                                                .addGap(102, 102, 102)
+                                                                                                .addGap(10, 10, 10)
                                                                                                 .addComponent(jButton1,
                                                                                                                 javax.swing.GroupLayout.PREFERRED_SIZE,
                                                                                                                 171,
                                                                                                                 javax.swing.GroupLayout.PREFERRED_SIZE))
                                                                                 .addGroup(jPanel2Layout
                                                                                                 .createSequentialGroup()
-                                                                                                .addContainerGap()
+                                                                                                .addGap(260, 260, 260)
                                                                                                 .addComponent(switchButton)))
                                                                 .addGap(321, 321, 321)));
                 jPanel2Layout.setVerticalGroup(
