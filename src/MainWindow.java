@@ -87,7 +87,22 @@ public class MainWindow extends javax.swing.JFrame {
                                                                 .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE,
                                                                                 Short.MAX_VALUE)));
 
-                switchButton = new JToggleButton("Off");
+                switchButton = new JToggleButton("Calculate straight path");
+                switchButton.addActionListener(new ActionListener() {
+                        @Override
+                        public void actionPerformed(ActionEvent e) {
+                                if (switchButton.isSelected()) {
+                                        switchButton.setText("Calculate aerial path");
+                                        isExactPath = false;
+                                        // Perform actions when switch is turned on
+                                } else {
+                                        switchButton.setText("Calculate straight path");
+                                        isExactPath = true;
+                                        // Perform actions when switch is turned off
+                                }
+                        }
+                });
+
                 jPanel2.setBackground(new java.awt.Color(10, 10, 10));
                 jPanel2.setBorder(javax.swing.BorderFactory.createLineBorder(null));
                 jPanel2.setForeground(new java.awt.Color(242, 242, 242));
@@ -121,11 +136,15 @@ public class MainWindow extends javax.swing.JFrame {
                                                 coordinates1[1]);
 
                                 // draw a line marking a path between two points
-                                MapViewer.clearWaypoints();
-                                // MapViewer.drawStraightPath();
+                                // MapViewer.clearWaypoints();
+
+                                if (isExactPath) {
+                                        MapViewer.drawExactPath(coordinates0, coordinates1);
+                                } else if (!isExactPath) {
+                                        MapViewer.drawStraightPath();
+                                }
 
                                 // draw the exact path
-                                MapViewer.drawExactPath(coordinates0, coordinates1);
 
                                 // calculate and display the distance between two points
                                 double distance = dc.calculateDistance(
@@ -340,5 +359,6 @@ public class MainWindow extends javax.swing.JFrame {
         private javax.swing.JTextField jTextField1;
         private javax.swing.JTextField jTextField3;
         JToggleButton switchButton;
+        public boolean isExactPath = true;
         // End of variables declaration
 }
