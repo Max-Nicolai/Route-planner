@@ -88,16 +88,16 @@ public class MainWindow extends javax.swing.JFrame {
                                                                 .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE,
                                                                                 Short.MAX_VALUE)));
 
-                switchButton = new JToggleButton("Calculate straight path");
+                switchButton = new JToggleButton("Switch to aerial path mode");
                 switchButton.addActionListener(new ActionListener() {
                         @Override
                         public void actionPerformed(ActionEvent e) {
                                 if (switchButton.isSelected()) {
-                                        switchButton.setText("Calculate aerial path");
+                                        switchButton.setText("Switch to exact path mode");
                                         isExactPath = false;
                                         // Perform actions when switch is turned on
                                 } else {
-                                        switchButton.setText("Calculate straight path");
+                                        switchButton.setText("Switch to aerial path mode");
                                         isExactPath = true;
                                         // Perform actions when switch is turned off
                                 }
