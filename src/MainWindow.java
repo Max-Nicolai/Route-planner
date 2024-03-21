@@ -143,7 +143,7 @@ public class MainWindow extends javax.swing.JFrame {
                                 MapViewer.drawExactPath(coordinates0, coordinates1);
 
                                 // calculate and display the distance between two points
-                                double distance = DistanceCalculator.calculateDistance(
+                                double distance = dc.calculateDistance(
                                                 dc.getlat1(),
                                                 dc.getlon1(),
                                                 dc.getlat2(), dc.getlon2());

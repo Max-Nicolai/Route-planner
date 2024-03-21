@@ -12,7 +12,7 @@ public class DistanceCalculator {
     private static final double EARTH_RADIUS = 6371;
 
     // Function to calculate distance using Haversine formula
-    public static double calculateDistance(double lat1, double lon1, double lat2, double lon2) {
+    public double calculateDistance(double lat1, double lon1, double lat2, double lon2) {
         // Convert latitude and longitude from degrees to radians
         lat1 = Math.toRadians(lat1);
         lon1 = Math.toRadians(lon1);
@@ -29,7 +29,7 @@ public class DistanceCalculator {
         return distance;
     }
 
-    public static double[] findCoordinates(String postcode) {
+    public double[] findCoordinates(String postcode) {
         AddressFinder finder = new AddressFinder("resources/MassZipLatLon.csv");
 
         String[] latLng = finder.findLatLngByPostalCode(postcode);
