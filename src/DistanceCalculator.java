@@ -71,12 +71,12 @@ public class DistanceCalculator {
 
     public static int minsToWalk(double distance) {
         double pace = 5; // assumes you walk 5 km/hour
-        return (int) ((distance / pace) * 60);
+        return (int) Math.ceil((distance / pace) * 60);
     }
 
     public static int minsToBike(double distance) {
         double pace = 15; // assumes you bike 15 km/hour
-        return (int) ((distance / pace) * 60);
+        return (int) Math.ceil((distance / pace) * 60);
     }
 
     public static double calculateDistancePath(double[] coordinates0, double[] coordinates1) {

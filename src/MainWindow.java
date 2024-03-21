@@ -149,14 +149,26 @@ public class MainWindow extends javax.swing.JFrame {
                                 double minsToBike = DistanceCalculator.minsToBike(distance);
                                 double minsToWalk = DistanceCalculator.minsToWalk(distance);
 
-                                String labelText = "<html>Distance: " + formattedDistance + " km<br>Minutes to Bike: "
+                                if (isExactPath)
+                                {
+                                        double pathDistance = MapViewer.exactPathDistance / 1000;
+
+                                        String labelText = "<html>Distance: " + pathDistance + " km<br>Minutes to Bike: "
+                                                + (int)Math.ceil((distance / 15) * 60) + " mins<br>Minutes to Walk: " + (int)Math.ceil((distance / 5) * 60)
+                                                + " mins</html>";
+                                        jLabel5.setText(labelText);
+                                }
+                                else
+                                {
+                                        String labelText = "<html>Distance: " + formattedDistance + " km<br>Minutes to Bike: "
                                                 + minsToBike + " mins<br>Minutes to Walk: " + minsToWalk
                                                 + " mins</html>";
-                                jLabel5.setText(labelText);
-                                double pathDistance = MapViewer.exactPathDistance;
+                                        jLabel5.setText(labelText);
+                                }
+
+
 
                                 System.out.println(distance);
-                                System.out.println(pathDistance);
                                 System.out.println(minsToWalk);
                                 System.out.println(minsToBike);
                         }
