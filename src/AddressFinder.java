@@ -7,6 +7,7 @@ import java.net.HttpURLConnection;
 import java.net.URL;
 import java.util.HashMap;
 import java.util.Map;
+import javax.swing.JOptionPane;
 
 import com.google.gson.Gson;
 import com.google.gson.JsonObject;
@@ -41,7 +42,8 @@ public class AddressFinder {
     public String[] findLatLngByPostalCode(String postalCode) {
         // Check if the postal code is within the specified range
         if (!isValidPostalCode(postalCode)) {
-            System.err.println("Invalid postal code. Postal code must be between 6211AA and 6299ZZ.");
+            JOptionPane.showMessageDialog(null, "Invalid postal code. Postal code must be between 6211AA and 6299ZZ.",
+                    "Invalid Postal Code", JOptionPane.WARNING_MESSAGE);
             return new String[] { "Invalid postal code", "Invalid postal code" };
         }
 
