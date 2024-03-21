@@ -137,6 +137,12 @@ public class MainWindow extends javax.swing.JFrame {
 
                                 double minsToBike = distanceCalculator.minsToBike(distance);
                                 double minsToWalk = distanceCalculator.minsToWalk(distance);
+
+                                double pathDistance = DistanceCalculator.calculateDistancePath(coordinates0, coordinates1);
+                                System.out.println(distance);
+                                System.out.println(pathDistance);
+                                System.out.println(minsToWalk);
+                                System.out.println(minsToBike);
                         }
                 });
 

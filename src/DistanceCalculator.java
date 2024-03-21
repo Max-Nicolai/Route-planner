@@ -1,4 +1,5 @@
 import java.lang.Math;
+import java.util.ArrayList;
 
 public class DistanceCalculator {
 
@@ -77,4 +78,21 @@ public class DistanceCalculator {
         return (int) ((distance/pace) * 60); 
     }
     
+    public static double calculateDistancePath(double[] coordinates0, double[] coordinates1) {
+        PathCalculator exactPath = new PathCalculator();
+        double distance = 0;
+        Pair<ArrayList<Pair<Double, Double>>, Double> res = exactPath.getPath(
+                new Pair<>(coordinates0[0], coordinates0[1]),
+                new Pair<>(coordinates1[0], coordinates1[1]));
+
+        for (int i = 1; i < res.first.size() - 1; i++) {
+
+        distance += calculateDistance(
+                    res.first.get(i).first,
+                    res.first.get(i).second,
+                    res.first.get(i + 1).first,
+                    res.first.get(i + 1).second);
+        }
+        return distance;
+    }
 }
