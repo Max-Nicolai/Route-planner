@@ -33,10 +33,14 @@ public class AddressFinder {
             e.printStackTrace();
         }
     }
-
     public String[] findLatLngByPostalCode(String postalCode) {
+        // Check if the postal code is within the specified range
+        if (!isValidPostalCode(postalCode)) {
+            System.err.println("Invalid postal code. Postal code must be between 6211AA and 6299ZZ.");
+            return new String[]{"Invalid postal code", "Invalid postal code"};
+        }
+        
         String[] latLng = postalCodeMap.get(postalCode);
-
         if (latLng == null) {
             try {
                 latLng = getPositionFromAPI(postalCode);
@@ -44,9 +48,14 @@ public class AddressFinder {
                 e.printStackTrace();
             }
         }
-
-        return latLng != null ? latLng : new String[] { "Latitude not found", "Longitude not found" };
+        return latLng != null ? latLng : new String[]{"Latitude not found", "Longitude not found"};
     }
+    
+    // Method to validate postal code range
+    private boolean isValidPostalCode(String postalCode) {
+        return postalCode.matches("62[1-9][0-9][A-Z][A-Z]");
+    }
+    
 
     private String[] getPositionFromAPI(String postcode) throws IOException {
         String result;
