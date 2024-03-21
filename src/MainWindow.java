@@ -75,7 +75,7 @@ public class MainWindow extends javax.swing.JFrame {
                                                                                                 .createSequentialGroup()
                                                                                                 .addGap(123, 123, 123)
                                                                                                 .addComponent(jLabel4)))
-                                                                .addContainerGap(129, Short.MAX_VALUE)));
+                                                                .addContainerGap(30, Short.MAX_VALUE)));
                 jPanel6Layout.setVerticalGroup(
                                 jPanel6Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                                                 .addGroup(jPanel6Layout.createSequentialGroup()
@@ -154,11 +154,12 @@ public class MainWindow extends javax.swing.JFrame {
 
                                 DecimalFormat df = new DecimalFormat("#.##");
                                 String formattedDistance = df.format(distance);
-                                jLabel5.setText("Distance: " + formattedDistance + " km");
-
+                                
                                 double minsToBike = dc.minsToBike(distance);
                                 double minsToWalk = dc.minsToWalk(distance);
-
+                                
+                                String labelText = "<html>Distance: " + formattedDistance + " km<br>Minutes to Bike: " + minsToBike + " mins<br>Minutes to Walk: " + minsToWalk + " mins</html>";
+                                jLabel5.setText(labelText);
                                 double pathDistance = dc.calculateDistancePath(coordinates0,
                                                 coordinates1);
                                 System.out.println(distance);
