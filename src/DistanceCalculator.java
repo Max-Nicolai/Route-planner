@@ -3,16 +3,16 @@ import java.util.ArrayList;
 
 public class DistanceCalculator {
 
-    double lat1; // Latitude of first postal code
-    double lon1; // Longitude of first postal code
-    double lat2;
-    double lon2;
+    static double lat1; // Latitude of first postal code
+    static double lon1; // Longitude of first postal code
+    static double lat2;
+    static double lon2;
 
     // Radius of the Earth in kilometers
     private static final double EARTH_RADIUS = 6371;
 
     // Function to calculate distance using Haversine formula
-    public double calculateDistance(double lat1, double lon1, double lat2, double lon2) {
+    public static double calculateDistance(double lat1, double lon1, double lat2, double lon2) {
         // Convert latitude and longitude from degrees to radians
         lat1 = Math.toRadians(lat1);
         lon1 = Math.toRadians(lon1);
@@ -29,7 +29,7 @@ public class DistanceCalculator {
         return distance;
     }
 
-    public double[] findCoordinates(String postcode) {
+    public static double[] findCoordinates(String postcode) {
         AddressFinder finder = new AddressFinder("resources/MassZipLatLon.csv");
 
         String[] latLng = finder.findLatLngByPostalCode(postcode);
@@ -44,7 +44,7 @@ public class DistanceCalculator {
         return result;
     }
 
-    public void init(double latitude0, double longitude0, double latitude1, double longitude1) {
+    public static void init(double latitude0, double longitude0, double latitude1, double longitude1) {
         lat1 = latitude0;
         lat2 = latitude1;
         lon1 = longitude0;
@@ -53,33 +53,33 @@ public class DistanceCalculator {
         MapViewer.initializeMap();
     }
 
-    public double getlat1() {
+    public static double getlat1() {
         return lat1;
     }
 
-    public double getlat2() {
+    public static double getlat2() {
         return lat2;
     }
 
-    public double getlon1() {
+    public static double getlon1() {
         return lon1;
     }
 
-    public double getlon2() {
+    public static double getlon2() {
         return lon2;
     }
 
-    public int minsToWalk(double distance) {
+    public static int minsToWalk(double distance) {
         double pace = 5; // assumes you walk 5 km/hour
         return (int) ((distance / pace) * 60);
     }
 
-    public int minsToBike(double distance) {
+    public static int minsToBike(double distance) {
         double pace = 15; // assumes you bike 15 km/hour
         return (int) ((distance / pace) * 60);
     }
 
-    public double calculateDistancePath(double[] coordinates0, double[] coordinates1) {
+    public static double calculateDistancePath(double[] coordinates0, double[] coordinates1) {
         ExactPathCalculator exactPath = new ExactPathCalculator();
         double distance = 0;
         Pair<ArrayList<Pair<Double, Double>>, Double> res = exactPath.getPath(
