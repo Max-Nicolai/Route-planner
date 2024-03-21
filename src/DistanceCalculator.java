@@ -49,13 +49,7 @@ public class DistanceCalculator {
         lon1 = longitude0;
         lon2 = longitude1;
 
-        // Calculate distance
-        double distance = calculateDistance(latitude0, longitude0, latitude1, longitude1);
-
         MapViewer.initializeMap();
-        // MapViewer.drawPath(latitude0, longitude0, latitude1, longitude1);
-
-        // Output distance
     }
 
     public static double getlat1() {

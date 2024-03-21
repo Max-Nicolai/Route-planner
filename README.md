@@ -1,20 +1,24 @@
-## Application description
+# Transitor routing application
 
 Transitor app allows to calculate the distance between any two postcode and time it would take to traverse this disatance.
+
+## How to run it
+
+In order to launch the program go to [MainWindow.java](src\MainWindow.java) and run it.
+
 ## How to set up the project if you are using IntelliJ
 
 - go to the `lib` folder in the root directory of the project
 - right click on `jxmapviewer.jar` file
-- select "Add As Library" 
+- select "Add As Library"
 - in the dialog window click Ok
 - do the same steps with `gson-2.10.1.jar` library.
 
 ## How to add libraries if you are using VSCode and library imports don't work
 
 - go to java project tab on the bottom left
-- select reference libraries 
+- select reference libraries
 - add files from `lib` folder to reference libraries by clicking on plus icon
-
 
 ## Folder Structure
 
@@ -22,8 +26,7 @@ The workspace contains two folders by default, where:
 
 - `src`: the folder to maintain sources
 - `lib`: the folder to maintain dependencies
-
-Meanwhile, the compiled output files will be generated in the `bin` folder by default.
+- `resources`: the folder to maintain files used as data sources
 
 > If you want to customize the folder structure, open `.vscode/settings.json` and update the related settings there.
 
