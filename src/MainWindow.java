@@ -49,12 +49,10 @@ public class MainWindow extends javax.swing.JFrame {
                 jPanel6.setBorder(javax.swing.BorderFactory.createLineBorder(null));
                 jPanel6.setForeground(new java.awt.Color(242, 242, 242));
 
-
                 jLabel5.setBackground(new java.awt.Color(10, 10, 10));
                 jLabel5.setFont(new java.awt.Font("Yu Gothic Medium", 1, 18)); // NOI18N
                 jLabel5.setForeground(new java.awt.Color(242, 242, 242));
                 jLabel5.setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
-                jLabel5.setText("Distance");
 
                 javax.swing.GroupLayout jPanel6Layout = new javax.swing.GroupLayout(jPanel6);
                 jPanel6.setLayout(jPanel6Layout);
@@ -69,8 +67,7 @@ public class MainWindow extends javax.swing.JFrame {
                                                                                                 .addComponent(jLabel5))
                                                                                 .addGroup(jPanel6Layout
                                                                                                 .createSequentialGroup()
-                                                                                                .addGap(123, 123, 123)
-                                                                                                ))
+                                                                                                .addGap(123, 123, 123)))
                                                                 .addContainerGap(30, Short.MAX_VALUE)));
                 jPanel6Layout.setVerticalGroup(
                                 jPanel6Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
@@ -80,16 +77,16 @@ public class MainWindow extends javax.swing.JFrame {
                                                                 .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE,
                                                                                 Short.MAX_VALUE)));
 
-                switchButton = new JToggleButton("Exact path mode");
+                switchButton = new JToggleButton("Aerial path mode");
                 switchButton.addActionListener(new ActionListener() {
                         @Override
                         public void actionPerformed(ActionEvent e) {
                                 if (switchButton.isSelected()) {
-                                        switchButton.setText("Aerial path mode");
+                                        switchButton.setText("Exact path mode");
                                         isExactPath = false;
                                         // Perform actions when switch is turned on
                                 } else {
-                                        switchButton.setText("Exact path mode");
+                                        switchButton.setText("Aerial path mode");
                                         isExactPath = true;
                                         // Perform actions when switch is turned off
                                 }
@@ -233,10 +230,10 @@ public class MainWindow extends javax.swing.JFrame {
                                                                                                 javax.swing.GroupLayout.PREFERRED_SIZE))
                                                                 .addPreferredGap(
                                                                                 javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                                                                                .addComponent(jButton1)
-                                                                                .addPreferredGap(
-                                                                                        javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                                                                                .addComponent(switchButton)
+                                                                .addComponent(jButton1)
+                                                                .addPreferredGap(
+                                                                                javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                                                                .addComponent(switchButton)
                                                                 .addContainerGap(12, Short.MAX_VALUE)));
 
                 javax.swing.GroupLayout jPanel4Layout = new javax.swing.GroupLayout(jPanel4);
