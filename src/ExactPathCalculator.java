@@ -80,13 +80,6 @@ public class ExactPathCalculator {
                 clusters.get(i).get(j).adjList.addAll(adj);
             }
         }
-
-        // Pair<ArrayList<Long>, Double> res = dijkstra(nodes.get(0),
-        // idToNode.get(5054934211L));
-        // Pair<ArrayList<Pair<Double, Double>>, Double> path = getPath(new
-        // Pair<>(nodes.get(0).location.lat, nodes.get(0).location.lon), new
-        // Pair<>(idToNode.get(5054934211L).location.lat,
-        // idToNode.get(5054934211L).location.lon));
     }
 
     private Map<Long, Long> parentMap = new HashMap<>();
@@ -152,8 +145,8 @@ public class ExactPathCalculator {
         Double distance = 6378160 * 2 * Math.asin(
                 Math.sqrt(
                         Math.pow(Math.sin(Math.toRadians((start.first - end.first) / 2)), 2) +
-                                Math.cos(Math.toRadians(start.first)) * Math.cos(Math.toRadians(end.first)) *
-                                        Math.pow(Math.sin(Math.toRadians((start.second - end.second) / 2)), 2)));
+                        Math.cos(Math.toRadians(start.first)) * Math.cos(Math.toRadians(end.first)) *
+                        Math.pow(Math.sin(Math.toRadians((start.second - end.second) / 2)), 2)));
         return distance;
     }
 
