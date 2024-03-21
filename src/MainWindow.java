@@ -10,6 +10,7 @@ import java.awt.BorderLayout;
 import java.util.ArrayList;
 
 import javax.swing.JPanel;
+import javax.swing.JToggleButton;
 
 public class MainWindow extends javax.swing.JFrame {
 
@@ -86,6 +87,22 @@ public class MainWindow extends javax.swing.JFrame {
                                                                 .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE,
                                                                                 Short.MAX_VALUE)));
 
+                switchButton = new JToggleButton("Off"); // Initialize switchButton with "Off" label
+                switchButton.setVisible(true);
+                jPanel6.add(switchButton); // Add switchButton to jPanel5
+                switchButton.addActionListener(new ActionListener() {
+                        @Override
+                        public void actionPerformed(ActionEvent e) {
+                                if (switchButton.isSelected()) {
+                                        switchButton.setText("On");
+                                        // Perform actions when switch is turned on
+                                } else {
+                                        switchButton.setText("Off");
+                                        // Perform actions when switch is turned off
+                                }
+                        }
+                });
+
                 jPanel2.setBackground(new java.awt.Color(10, 10, 10));
                 jPanel2.setBorder(javax.swing.BorderFactory.createLineBorder(null));
                 jPanel2.setForeground(new java.awt.Color(242, 242, 242));
@@ -111,11 +128,11 @@ public class MainWindow extends javax.swing.JFrame {
                                 String firstPostcode = jTextField1.getText().replaceAll("\\s+", "").toUpperCase();
                                 String secondPostcode = jTextField3.getText().replaceAll("\\s+", "").toUpperCase();
 
-                                DistanceCalculator distanceCalculator = new DistanceCalculator();
-                                double[] coordinates0 = distanceCalculator.findCoordinates(firstPostcode);
-                                double[] coordinates1 = distanceCalculator.findCoordinates(secondPostcode);
+                                DistanceCalculator dc = new DistanceCalculator();
+                                double[] coordinates0 = dc.findCoordinates(firstPostcode);
+                                double[] coordinates1 = dc.findCoordinates(secondPostcode);
 
-                                DistanceCalculator.init(coordinates0[0], coordinates0[1], coordinates1[0],
+                                dc.init(coordinates0[0], coordinates0[1], coordinates1[0],
                                                 coordinates1[1]);
 
                                 // draw a line marking a path between two points
@@ -127,18 +144,19 @@ public class MainWindow extends javax.swing.JFrame {
 
                                 // calculate and display the distance between two points
                                 double distance = DistanceCalculator.calculateDistance(
-                                                DistanceCalculator.getlat1(),
-                                                DistanceCalculator.getlon1(),
-                                                DistanceCalculator.getlat2(), DistanceCalculator.getlon2());
+                                                dc.getlat1(),
+                                                dc.getlon1(),
+                                                dc.getlat2(), dc.getlon2());
 
                                 DecimalFormat df = new DecimalFormat("#.##");
                                 String formattedDistance = df.format(distance);
                                 jLabel5.setText("Distance: " + formattedDistance + " km");
 
-                                double minsToBike = distanceCalculator.minsToBike(distance);
-                                double minsToWalk = distanceCalculator.minsToWalk(distance);
+                                double minsToBike = dc.minsToBike(distance);
+                                double minsToWalk = dc.minsToWalk(distance);
 
-                                double pathDistance = DistanceCalculator.calculateDistancePath(coordinates0, coordinates1);
+                                double pathDistance = dc.calculateDistancePath(coordinates0,
+                                                coordinates1);
                                 System.out.println(distance);
                                 System.out.println(pathDistance);
                                 System.out.println(minsToWalk);
@@ -329,5 +347,6 @@ public class MainWindow extends javax.swing.JFrame {
         private javax.swing.JPanel jPanel6;
         private javax.swing.JTextField jTextField1;
         private javax.swing.JTextField jTextField3;
+        JToggleButton switchButton;
         // End of variables declaration
 }

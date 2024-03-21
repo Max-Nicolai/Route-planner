@@ -3,10 +3,10 @@ import java.util.ArrayList;
 
 public class DistanceCalculator {
 
-    static double lat1; // Latitude of first postal code
-    static double lon1; // Longitude of first postal code
-    static double lat2;
-    static double lon2;
+    double lat1; // Latitude of first postal code
+    double lon1; // Longitude of first postal code
+    double lat2;
+    double lon2;
 
     // Radius of the Earth in kilometers
     private static final double EARTH_RADIUS = 6371;
@@ -44,7 +44,7 @@ public class DistanceCalculator {
         return result;
     }
 
-    public static void init(double latitude0, double longitude0, double latitude1, double longitude1) {
+    public void init(double latitude0, double longitude0, double latitude1, double longitude1) {
         lat1 = latitude0;
         lat2 = latitude1;
         lon1 = longitude0;
@@ -53,32 +53,33 @@ public class DistanceCalculator {
         MapViewer.initializeMap();
     }
 
-    public static double getlat1() {
+    public double getlat1() {
         return lat1;
     }
 
-    public static double getlat2() {
+    public double getlat2() {
         return lat2;
     }
 
-    public static double getlon1() {
+    public double getlon1() {
         return lon1;
     }
 
-    public static double getlon2() {
+    public double getlon2() {
         return lon2;
     }
 
-    public static int minsToWalk (double distance) {
-        double pace = 5; //assumes you walk 5 km/hour
-        return ((int) (distance/pace) * 60);
+    public int minsToWalk(double distance) {
+        double pace = 5; // assumes you walk 5 km/hour
+        return ((int) (distance / pace) * 60);
     }
-    public static int minsToBike (double distance) {
+
+    public int minsToBike(double distance) {
         double pace = 15; // assumes you bike 15 km/hour
-        return (int) ((distance/pace) * 60); 
+        return (int) ((distance / pace) * 60);
     }
-    
-    public static double calculateDistancePath(double[] coordinates0, double[] coordinates1) {
+
+    public double calculateDistancePath(double[] coordinates0, double[] coordinates1) {
         PathCalculator exactPath = new PathCalculator();
         double distance = 0;
         Pair<ArrayList<Pair<Double, Double>>, Double> res = exactPath.getPath(
@@ -87,7 +88,7 @@ public class DistanceCalculator {
 
         for (int i = 1; i < res.first.size() - 1; i++) {
 
-        distance += calculateDistance(
+            distance += calculateDistance(
                     res.first.get(i).first,
                     res.first.get(i).second,
                     res.first.get(i + 1).first,

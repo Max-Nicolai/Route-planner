@@ -120,10 +120,12 @@ public class MapViewer {
 
     // draws path between two points
     public static void drawStraightPath() {
-        MapViewer.drawPath(DistanceCalculator.getlat1(),
-                DistanceCalculator.getlon1(),
-                DistanceCalculator.getlat2(),
-                DistanceCalculator.getlon2(), true, true);
+        DistanceCalculator dc = new DistanceCalculator();
+
+        MapViewer.drawPath(dc.getlat1(),
+                dc.getlon1(),
+                dc.getlat2(),
+                dc.getlon2(), true, true);
     }
 
     // draws path between multiple points
