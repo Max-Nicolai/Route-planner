@@ -31,7 +31,6 @@ public class MainWindow extends javax.swing.JFrame {
         private void initComponents() {
 
                 jPanel6 = new javax.swing.JPanel();
-                jLabel4 = new javax.swing.JLabel();
                 jLabel5 = new javax.swing.JLabel();
                 jPanel2 = new javax.swing.JPanel();
                 jLabel2 = new javax.swing.JLabel();
@@ -50,10 +49,6 @@ public class MainWindow extends javax.swing.JFrame {
                 jPanel6.setBorder(javax.swing.BorderFactory.createLineBorder(null));
                 jPanel6.setForeground(new java.awt.Color(242, 242, 242));
 
-                jLabel4.setFont(new java.awt.Font("Yu Gothic Medium", 0, 12)); // NOI18N
-                jLabel4.setForeground(new java.awt.Color(242, 242, 242));
-                jLabel4.setText("Distance:");
-                jLabel4.setHorizontalTextPosition(javax.swing.SwingConstants.CENTER);
 
                 jLabel5.setBackground(new java.awt.Color(10, 10, 10));
                 jLabel5.setFont(new java.awt.Font("Yu Gothic Medium", 1, 18)); // NOI18N
@@ -75,15 +70,12 @@ public class MainWindow extends javax.swing.JFrame {
                                                                                 .addGroup(jPanel6Layout
                                                                                                 .createSequentialGroup()
                                                                                                 .addGap(123, 123, 123)
-                                                                                                .addComponent(jLabel4)))
+                                                                                                ))
                                                                 .addContainerGap(30, Short.MAX_VALUE)));
                 jPanel6Layout.setVerticalGroup(
                                 jPanel6Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                                                 .addGroup(jPanel6Layout.createSequentialGroup()
                                                                 .addContainerGap()
-                                                                .addComponent(jLabel4)
-                                                                .addPreferredGap(
-                                                                                javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
                                                                 .addComponent(jLabel5)
                                                                 .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE,
                                                                                 Short.MAX_VALUE)));
@@ -352,7 +344,6 @@ public class MainWindow extends javax.swing.JFrame {
         // Variables declaration - do not modify
         private javax.swing.JButton jButton1;
         private javax.swing.JLabel jLabel2;
-        private javax.swing.JLabel jLabel4;
         private javax.swing.JLabel jLabel5;
         private javax.swing.JLabel jLabel6;
         private javax.swing.JPanel jPanel2;
