@@ -121,15 +121,13 @@ public class MainWindow extends javax.swing.JFrame {
                                 String firstPostcode = jTextField1.getText().replaceAll("\\s+", "").toUpperCase();
                                 String secondPostcode = jTextField3.getText().replaceAll("\\s+", "").toUpperCase();
 
-                                DistanceCalculator dc = new DistanceCalculator();
-                                double[] coordinates0 = dc.findCoordinates(firstPostcode);
-                                double[] coordinates1 = dc.findCoordinates(secondPostcode);
+                                double[] coordinates0 = DistanceCalculator.findCoordinates(firstPostcode);
+                                double[] coordinates1 = DistanceCalculator.findCoordinates(secondPostcode);
 
-                                dc.init(coordinates0[0], coordinates0[1], coordinates1[0],
+                                DistanceCalculator.init(coordinates0[0], coordinates0[1], coordinates1[0],
                                                 coordinates1[1]);
 
                                 // draw a line marking a path between two points
-                                // MapViewer.clearWaypoints();
 
                                 if (isExactPath) {
                                         MapViewer.drawExactPath(coordinates0, coordinates1);
@@ -137,21 +135,23 @@ public class MainWindow extends javax.swing.JFrame {
                                         MapViewer.drawStraightPath();
                                 }
 
-                                // draw the exact path
+                                MapViewer.clearWaypoints();
 
                                 // calculate and display the distance between two points
-                                double distance = dc.calculateDistance(
-                                                dc.getlat1(),
-                                                dc.getlon1(),
-                                                dc.getlat2(), dc.getlon2());
+                                double distance = DistanceCalculator.calculateDistance(
+                                                DistanceCalculator.getlat1(),
+                                                DistanceCalculator.getlon1(),
+                                                DistanceCalculator.getlat2(), DistanceCalculator.getlon2());
 
                                 DecimalFormat df = new DecimalFormat("#.##");
                                 String formattedDistance = df.format(distance);
-                                
-                                double minsToBike = dc.minsToBike(distance);
-                                double minsToWalk = dc.minsToWalk(distance);
 
-                                String labelText = "<html>Distance: " + formattedDistance + " km<br>Minutes to Bike: " + minsToBike + " mins<br>Minutes to Walk: " + minsToWalk + " mins</html>";
+                                double minsToBike = DistanceCalculator.minsToBike(distance);
+                                double minsToWalk = DistanceCalculator.minsToWalk(distance);
+
+                                String labelText = "<html>Distance: " + formattedDistance + " km<br>Minutes to Bike: "
+                                                + minsToBike + " mins<br>Minutes to Walk: " + minsToWalk
+                                                + " mins</html>";
                                 jLabel5.setText(labelText);
                                 double pathDistance = MapViewer.exactPathDistance;
 

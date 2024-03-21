@@ -18,6 +18,7 @@ public class ExactPathCalculator {
                 new Pair<>(50.7760463, 5.7882736));
     }
 
+    // deserializes the MapNodes.json file. Creates a graph from retrieved data
     public ExactPathCalculator() {
         try (Reader reader = new FileReader("resources/MapNodes.json")) {
             map = gson.fromJson(reader, MapJson.class);
@@ -85,6 +86,8 @@ public class ExactPathCalculator {
     private Map<Long, Long> parentMap = new HashMap<>();
     private Map<Long, Double> distanceMap = new HashMap<>();
 
+    // Implements dijkstra algorithm with priority queue
+    // returns: List of node ids and distance between nodes
     public Pair<ArrayList<Long>, Double> dijkstra(Node source, Node destination) {
         PriorityQueue<Pair<Node, Double>> minHeap = new PriorityQueue<>(Comparator.comparingDouble(p -> p.second));
         distanceMap.put(source.id, 0.0);
@@ -104,8 +107,6 @@ public class ExactPathCalculator {
                 }
                 path.add(source.id);
                 Collections.reverse(path);
-                System.out.println("Shortest Path: " + path);
-                System.out.println("Shortest Distance: " + distanceMap.get(destination.id));
                 return new Pair<>(path, distanceMap.get(destination.id));
             }
 
@@ -125,13 +126,17 @@ public class ExactPathCalculator {
         return new Pair<>();
     }
 
+    // calculates exact path between two coordinates
+    // returns path(coordinates) and length of the path
     public Pair<ArrayList<Pair<Double, Double>>, Double> getPath(Pair<Double, Double> start,
             Pair<Double, Double> dest) {
         Long startId = getClosestNode(start);
         Long destId = getClosestNode(dest);
 
         Pair<ArrayList<Long>, Double> res = dijkstra(idToNode.get(startId), idToNode.get(destId));
+
         assert !res.equals(new Pair<>());
+
         ArrayList<Pair<Double, Double>> coordinates = new ArrayList<>();
         for (Long id : res.first) {
             coordinates.add(new Pair<>(idToNode.get(id).location.lat, idToNode.get(id).location.lon));
@@ -150,6 +155,7 @@ public class ExactPathCalculator {
         return distance;
     }
 
+    // finds the closest node to a given coordinates
     private Long getClosestNode(Pair<Double, Double> point) {
         Node bestNode = clusters.get(0).get(0);
         Double bestValue = Double.MAX_VALUE;
