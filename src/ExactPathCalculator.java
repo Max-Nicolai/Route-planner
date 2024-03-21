@@ -128,6 +128,7 @@ public class ExactPathCalculator {
                 }
             }
         }
+        //if the search fails return empty pair
         return new Pair<>();
     }
 
@@ -137,6 +138,7 @@ public class ExactPathCalculator {
         Long destId = getClosestNode(dest);
 
         Pair<ArrayList<Long>, Double> res = dijkstra(idToNode.get(startId), idToNode.get(destId));
+        assert !res.equals(new Pair<>());
         ArrayList<Pair<Double, Double>> coordinates = new ArrayList<>();
         for (Long id : res.first) {
             coordinates.add(new Pair<>(idToNode.get(id).location.lat, idToNode.get(id).location.lon));
@@ -168,16 +170,6 @@ public class ExactPathCalculator {
         }
         return bestNode.id;
     }
-
-    // void dfs(Node node, int it)
-    // {
-    // node.visited = true;
-    // for (Pair<Node, Double> nextPair: node.adjList)
-    // {
-    // if (!nextPair.first.visited) dfs(nextPair.first, ++it);
-    // }
-    // System.out.println(node.id + " " + it);
-    // }
 }
 
 class MapJson {

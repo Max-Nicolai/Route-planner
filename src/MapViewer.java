@@ -27,6 +27,8 @@ public class MapViewer {
     static Set<Waypoint> waypoints = new HashSet<>();
     static List<GeoPosition> roadTrack;
 
+    static double exactPathDistance;
+
     public static void main(String[] args) {
         initializeMap();
     }
@@ -134,6 +136,8 @@ public class MapViewer {
         Pair<ArrayList<Pair<Double, Double>>, Double> res = exactPath.getPath(
                 new Pair<>(coordinates0[0], coordinates0[1]),
                 new Pair<>(coordinates1[0], coordinates1[1]));
+
+        exactPathDistance = res.second;
 
         for (int i = 1; i < res.first.size() - 1; i++) {
             boolean isFirstIndex = i == 1 ? true : false;
