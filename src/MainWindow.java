@@ -107,8 +107,8 @@ public class MainWindow extends javax.swing.JFrame {
                 jButton1.addActionListener(new ActionListener() {
                         @Override
                         public void actionPerformed(ActionEvent e) {
-                                String firstPostcode = jTextField1.getText().trim();
-                                String secondPostcode = jTextField3.getText().trim();
+                                String firstPostcode = jTextField1.getText().replaceAll("\\s+", "").toUpperCase();
+                                String secondPostcode = jTextField3.getText().replaceAll("\\s+", "").toUpperCase();
 
                                 DistanceCalculator distanceCalculator = new DistanceCalculator();
                                 double[] coordinates0 = distanceCalculator.findCoordinates(firstPostcode);

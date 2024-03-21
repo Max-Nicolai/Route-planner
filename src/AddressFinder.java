@@ -16,6 +16,7 @@ public class AddressFinder {
         loadPostalCodeData(filePath);
     }
 
+    // adds postal code to the hashmap as a key and latitude and longitude as value
     private void loadPostalCodeData(String filePath) {
         String line = "";
         try (BufferedReader br = new BufferedReader(new FileReader(filePath))) {
@@ -51,14 +52,12 @@ public class AddressFinder {
     private String[] getPositionFromAPI(String postcode) throws IOException {
         String result;
 
-        // Print statement indicating API usage
         System.out.println("Using API to fetch coordinates for postcode: " + postcode);
 
         // URL and JSON payload
         String url = "https://computerscience.dacs.unimaas.nl/get_coordinates";
         String jsonInputString = "{\"postcode\":" + "\"" + postcode + "\"}";
 
-        // Create URL object
         URL urlObj = new URL(url);
 
         // Open connection
@@ -77,15 +76,7 @@ public class AddressFinder {
         }
 
         // Read the response
-        try (BufferedReader br = new BufferedReader(
-                new InputStreamReader(connection.getInputStream(), "utf-8"))) {
-            StringBuilder response = new StringBuilder();
-            String responseLine = null;
-            while ((responseLine = br.readLine()) != null) {
-                response.append(responseLine.trim());
-            }
-            result = response.toString();
-        }
+        result = readResponse(connection);
 
         connection.disconnect();
 
@@ -105,5 +96,17 @@ public class AddressFinder {
         }
 
         return latLng;
+    }
+
+    private String readResponse(HttpURLConnection connection) throws IOException {
+        try (BufferedReader br = new BufferedReader(
+                new InputStreamReader(connection.getInputStream(), "utf-8"))) {
+            StringBuilder response = new StringBuilder();
+            String responseLine = null;
+            while ((responseLine = br.readLine()) != null) {
+                response.append(responseLine.trim());
+            }
+            return response.toString();
+        }
     }
 }
