@@ -29,7 +29,6 @@ public class MainWindow extends javax.swing.JFrame {
         @SuppressWarnings("unchecked")
         // <editor-fold defaultstate="collapsed" desc="Generated Code">
         private void initComponents() {
-
                 jPanel6 = new javax.swing.JPanel();
                 jLabel4 = new javax.swing.JLabel();
                 jLabel5 = new javax.swing.JLabel();
@@ -40,6 +39,7 @@ public class MainWindow extends javax.swing.JFrame {
                 jTextField3 = new javax.swing.JTextField();
                 jLabel6 = new javax.swing.JLabel();
                 jPanel4 = new javax.swing.JPanel();
+                switchButton = new JToggleButton("Off");
 
                 setTitle("Transitor-BCS21");
                 setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
@@ -87,22 +87,7 @@ public class MainWindow extends javax.swing.JFrame {
                                                                 .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE,
                                                                                 Short.MAX_VALUE)));
 
-                switchButton = new JToggleButton("Off"); // Initialize switchButton with "Off" label
-                switchButton.setVisible(true);
-                jPanel6.add(switchButton); // Add switchButton to jPanel5
-                switchButton.addActionListener(new ActionListener() {
-                        @Override
-                        public void actionPerformed(ActionEvent e) {
-                                if (switchButton.isSelected()) {
-                                        switchButton.setText("On");
-                                        // Perform actions when switch is turned on
-                                } else {
-                                        switchButton.setText("Off");
-                                        // Perform actions when switch is turned off
-                                }
-                        }
-                });
-
+                switchButton = new JToggleButton("Off");
                 jPanel2.setBackground(new java.awt.Color(10, 10, 10));
                 jPanel2.setBorder(javax.swing.BorderFactory.createLineBorder(null));
                 jPanel2.setForeground(new java.awt.Color(242, 242, 242));
@@ -207,7 +192,11 @@ public class MainWindow extends javax.swing.JFrame {
                                                                                                 .addComponent(jButton1,
                                                                                                                 javax.swing.GroupLayout.PREFERRED_SIZE,
                                                                                                                 171,
-                                                                                                                javax.swing.GroupLayout.PREFERRED_SIZE)))
+                                                                                                                javax.swing.GroupLayout.PREFERRED_SIZE))
+                                                                                .addGroup(jPanel2Layout
+                                                                                                .createSequentialGroup()
+                                                                                                .addContainerGap()
+                                                                                                .addComponent(switchButton)))
                                                                 .addGap(321, 321, 321)));
                 jPanel2Layout.setVerticalGroup(
                                 jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
@@ -232,7 +221,10 @@ public class MainWindow extends javax.swing.JFrame {
                                                                 .addPreferredGap(
                                                                                 javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                                                                 .addComponent(jButton1)
-                                                                .addContainerGap(24, Short.MAX_VALUE)));
+                                                                .addPreferredGap(
+                                                                                javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                                                                .addComponent(switchButton)
+                                                                .addContainerGap(12, Short.MAX_VALUE)));
 
                 javax.swing.GroupLayout jPanel4Layout = new javax.swing.GroupLayout(jPanel4);
 
