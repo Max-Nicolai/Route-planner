@@ -39,7 +39,8 @@ public class MainWindow extends javax.swing.JFrame {
                 jTextField3 = new javax.swing.JTextField();
                 jLabel6 = new javax.swing.JLabel();
                 jPanel4 = new javax.swing.JPanel();
-
+                
+                setTitle("Transitor-BCS21");
                 setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
                 setBackground(new java.awt.Color(10, 10, 10));
 
