@@ -119,10 +119,11 @@ public class MainWindow extends javax.swing.JFrame {
                                                 coordinates1[1]);
 
                                 // draw a line marking a path between two points
-                                MapViewer.drawStraightPath();
+                                MapViewer.clearWaypoints();
+                                // MapViewer.drawStraightPath();
 
                                 // draw the exact path
-                                // MapViewer.drawExactPath(coordinates0, coordinates1);
+                                MapViewer.drawExactPath(coordinates0, coordinates1);
 
                                 // calculate and display the distance between two points
                                 double distance = DistanceCalculator.calculateDistance(

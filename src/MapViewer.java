@@ -92,7 +92,6 @@ public class MapViewer {
     public static void drawPath(double lat1, double lon1, double lat2, double lon2, boolean isFirstIndex,
             boolean isLastIndex) {
 
-        waypoints = new HashSet<>();
         GeoPosition waypoint1 = new GeoPosition(lat1, lon1);
         GeoPosition waypoint2 = new GeoPosition(lat2, lon2);
         if (isFirstIndex) {
@@ -144,7 +143,10 @@ public class MapViewer {
                     res.first.get(i + 1).first,
                     res.first.get(i + 1).second, isFirstIndex, isLastIndex);
         }
+    }
 
+    public static void clearWaypoints() {
+        waypoints = new HashSet<>();
     }
 
 }

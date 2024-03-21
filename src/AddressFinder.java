@@ -8,6 +8,9 @@ import java.net.URL;
 import java.util.HashMap;
 import java.util.Map;
 
+import com.google.gson.Gson;
+import com.google.gson.JsonObject;
+
 public class AddressFinder {
     private Map<String, String[]> postalCodeMap;
 
@@ -34,14 +37,16 @@ public class AddressFinder {
             e.printStackTrace();
         }
     }
+
     public String[] findLatLngByPostalCode(String postalCode) {
         // Check if the postal code is within the specified range
         if (!isValidPostalCode(postalCode)) {
             System.err.println("Invalid postal code. Postal code must be between 6211AA and 6299ZZ.");
-            return new String[]{"Invalid postal code", "Invalid postal code"};
+            return new String[] { "Invalid postal code", "Invalid postal code" };
         }
-        
+
         String[] latLng = postalCodeMap.get(postalCode);
+
         if (latLng == null) {
             try {
                 latLng = getPositionFromAPI(postalCode);
@@ -49,14 +54,13 @@ public class AddressFinder {
                 e.printStackTrace();
             }
         }
-        return latLng != null ? latLng : new String[]{"Latitude not found", "Longitude not found"};
+        return latLng != null ? latLng : new String[] { "Latitude not found", "Longitude not found" };
     }
-    
+
     // Method to validate postal code range
     private boolean isValidPostalCode(String postalCode) {
         return postalCode.matches("62[1-9][0-9][A-Z][A-Z]");
     }
-    
 
     private String[] getPositionFromAPI(String postcode) throws IOException {
         String result;
@@ -92,15 +96,14 @@ public class AddressFinder {
         String[] latLng = new String[] { "Latitude not found", "Longitude not found" };
 
         if (!result.isEmpty()) {
-            // The response is in JSON format:
-            // {"latitude": "50.8393419","longitude": "5.71426144","postcode": "6229EN"}
-            String[] parts = result.split(",");
-            for (String part : parts) {
-                if (part.contains("latitude")) {
-                    latLng[0] = part.split(":")[1].trim().replace("\"", "");
-                } else if (part.contains("longitude")) {
-                    latLng[1] = part.split(":")[1].trim().replace("\"", "");
-                }
+            Gson gson = new Gson();
+            JsonObject jsonObject = gson.fromJson(result, JsonObject.class);
+
+            if (jsonObject.has("latitude")) {
+                latLng[0] = jsonObject.get("latitude").getAsString();
+            }
+            if (jsonObject.has("longitude")) {
+                latLng[1] = jsonObject.get("longitude").getAsString();
             }
         }
 
