@@ -29,6 +29,7 @@ public class MainWindow extends javax.swing.JFrame {
         @SuppressWarnings("unchecked")
         // <editor-fold defaultstate="collapsed" desc="Generated Code">
         private void initComponents() {
+
                 jPanel6 = new javax.swing.JPanel();
                 jLabel4 = new javax.swing.JLabel();
                 jLabel5 = new javax.swing.JLabel();
@@ -75,7 +76,7 @@ public class MainWindow extends javax.swing.JFrame {
                                                                                                 .createSequentialGroup()
                                                                                                 .addGap(123, 123, 123)
                                                                                                 .addComponent(jLabel4)))
-                                                                .addContainerGap(129, Short.MAX_VALUE)));
+                                                                .addContainerGap(30, Short.MAX_VALUE)));
                 jPanel6Layout.setVerticalGroup(
                                 jPanel6Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                                                 .addGroup(jPanel6Layout.createSequentialGroup()
@@ -87,7 +88,22 @@ public class MainWindow extends javax.swing.JFrame {
                                                                 .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE,
                                                                                 Short.MAX_VALUE)));
 
-                switchButton = new JToggleButton("Off");
+                switchButton = new JToggleButton("Switch to aerial path mode");
+                switchButton.addActionListener(new ActionListener() {
+                        @Override
+                        public void actionPerformed(ActionEvent e) {
+                                if (switchButton.isSelected()) {
+                                        switchButton.setText("Switch to exact path mode");
+                                        isExactPath = false;
+                                        // Perform actions when switch is turned on
+                                } else {
+                                        switchButton.setText("Switch to aerial path mode");
+                                        isExactPath = true;
+                                        // Perform actions when switch is turned off
+                                }
+                        }
+                });
+
                 jPanel2.setBackground(new java.awt.Color(10, 10, 10));
                 jPanel2.setBorder(javax.swing.BorderFactory.createLineBorder(null));
                 jPanel2.setForeground(new java.awt.Color(242, 242, 242));
@@ -121,11 +137,15 @@ public class MainWindow extends javax.swing.JFrame {
                                                 coordinates1[1]);
 
                                 // draw a line marking a path between two points
-                                MapViewer.clearWaypoints();
-                                // MapViewer.drawStraightPath();
+                                // MapViewer.clearWaypoints();
+
+                                if (isExactPath) {
+                                        MapViewer.drawExactPath(coordinates0, coordinates1);
+                                } else if (!isExactPath) {
+                                        MapViewer.drawStraightPath();
+                                }
 
                                 // draw the exact path
-                                MapViewer.drawExactPath(coordinates0, coordinates1);
 
                                 // calculate and display the distance between two points
                                 double distance = dc.calculateDistance(
@@ -135,13 +155,14 @@ public class MainWindow extends javax.swing.JFrame {
 
                                 DecimalFormat df = new DecimalFormat("#.##");
                                 String formattedDistance = df.format(distance);
-                                jLabel5.setText("Distance: " + formattedDistance + " km");
-
+                                
                                 double minsToBike = dc.minsToBike(distance);
                                 double minsToWalk = dc.minsToWalk(distance);
 
-                                double pathDistance = dc.calculateDistancePath(coordinates0,
-                                                coordinates1);
+                                String labelText = "<html>Distance: " + formattedDistance + " km<br>Minutes to Bike: " + minsToBike + " mins<br>Minutes to Walk: " + minsToWalk + " mins</html>";
+                                jLabel5.setText(labelText);
+                                double pathDistance = MapViewer.exactPathDistance;
+
                                 System.out.println(distance);
                                 System.out.println(pathDistance);
                                 System.out.println(minsToWalk);
@@ -340,5 +361,6 @@ public class MainWindow extends javax.swing.JFrame {
         private javax.swing.JTextField jTextField1;
         private javax.swing.JTextField jTextField3;
         JToggleButton switchButton;
+        public boolean isExactPath = true;
         // End of variables declaration
 }
