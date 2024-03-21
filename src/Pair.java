@@ -10,4 +10,9 @@ public class Pair<t, p> {
     public Pair() {
     }
 
+    public Pair(t[] coordinates)
+    {
+        first = coordinates[0];
+        second = (p)coordinates[1];
+    }
 }
