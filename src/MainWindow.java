@@ -154,14 +154,14 @@ public class MainWindow extends javax.swing.JFrame {
                                         double pathDistance = MapViewer.exactPathDistance / 1000;
 
                                         String labelText = "<html>Distance: " + ((double)(Math.round(pathDistance*100)))/100 + " km<br>Minutes to Bike: "
-                                                + (int)Math.ceil((distance / 15) * 60) + " mins<br>Minutes to Walk: " + (int)Math.ceil((distance / 5) * 60)
+                                                + (int)Math.ceil((pathDistance / 15) * 60) + " mins<br>Minutes to Walk: " + (int)Math.ceil((pathDistance / 5) * 60)
                                                 + " mins</html>";
                                         jLabel5.setText(labelText);
                                 }
                                 else
                                 {
                                         String labelText = "<html>Distance: " + formattedDistance + " km<br>Minutes to Bike: "
-                                                + minsToBike + " mins<br>Minutes to Walk: " + minsToWalk
+                                                + (int)minsToBike + " mins<br>Minutes to Walk: " + (int)minsToWalk
                                                 + " mins</html>";
                                         jLabel5.setText(labelText);
                                 }
