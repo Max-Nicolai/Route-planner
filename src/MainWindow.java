@@ -158,14 +158,14 @@ public class MainWindow extends javax.swing.JFrame {
                                                         + " mins<br>Minutes to Walk: "
                                                         + (int) Math.ceil((pathDistance / 5) * 60)
                                                         + " mins</html>";
-                                        jLabel5.setText(labelText);
+                                        informationLabel.setText(labelText);
                                 } else {
                                         String labelText = "<html>Distance: " + formattedDistance
                                                         + " km<br>Minutes to Bike: "
                                                         + (int) minsToBike + " mins<br>Minutes to Walk: "
                                                         + (int) minsToWalk
                                                         + " mins</html>";
-                                        jLabel5.setText(labelText);
+                                        informationLabel.setText(labelText);
                                 }
 
                                 System.out.println(distance);
