@@ -133,6 +133,9 @@ public class MainWindow extends javax.swing.JFrame {
                                 DecimalFormat df = new DecimalFormat("#.##");
                                 String formattedDistance = df.format(distance);
                                 jLabel5.setText("Distance: " + formattedDistance + " km");
+
+                                double minsToBike = distanceCalculator.minsToBike(distance);
+                                double minsToWalk = distanceCalculator.minsToWalk(distance);
                         }
                 });
 
