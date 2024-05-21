@@ -12,8 +12,8 @@ public class BusConnection
     //Database setting
     private static final String URL = "jdbc:mysql://localhost:3306/GTFS";
     private static final String USER = "root";
-    private static final String PASSWORD = "your_new_password";
-    //ArrayList<Integer> acceptedRoutes;
+    private static final String PASSWORD = "root";
+
     Trip currBestTrip;
     Pair<Double, Double> startLocation;
     Pair<Double, Double> endLocation;
@@ -216,6 +216,8 @@ public class BusConnection
     class Trip
     {
         int startId;
+        int startStopSeq;
+        int endStopSeq;
         int endId;
         int tripId;
         int cost;
@@ -225,6 +227,7 @@ public class BusConnection
             startId = s;
             endId = e;
             tripId = t;
+            startStopSeq = Integer.MAX_VALUE;
             calculateCost();
         }
 
@@ -235,8 +238,6 @@ public class BusConnection
             String query =
                     "SELECT stop_times.stop_id, stop_times.stop_sequence, stop_times.departure_time FROM stop_times WHERE stop_id = " + startId + " AND trip_id = " + tripId + ";";
 
-            int firstStopSequence = Integer.MAX_VALUE;
-
             try (
                     PreparedStatement ps = con.prepareStatement(query);
                     ResultSet rs = ps.executeQuery())
@@ -244,7 +245,7 @@ public class BusConnection
                 while (rs.next())
                 {
                     int stopId = rs.getInt("stop_times.stop_id");
-                    firstStopSequence = rs.getInt("stop_times.stop_sequence");
+                    startStopSeq = rs.getInt("stop_times.stop_sequence");
                     Time arrivalTimeSql = rs.getTime("stop_times.departure_time");
 
                     LocalTime arrivalTime = arrivalTimeSql.toLocalTime();
@@ -271,8 +272,8 @@ public class BusConnection
                 while (rs.next())
                 {
                     int stopId = rs.getInt("stop_times.stop_id");
-                    int stopSeq = rs.getInt("stop_times.stop_sequence");
-                    if (stopSeq < firstStopSequence)
+                    endStopSeq = rs.getInt("stop_times.stop_sequence");
+                    if (endStopSeq < startStopSeq)
                     {
                         cost = Integer.MAX_VALUE;
                         return;
