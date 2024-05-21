@@ -14,6 +14,8 @@ public class BusConnection
     Pair<Double, Double> startLocation;
     Pair<Double, Double> endLocation;
 
+    Connection con;
+
     ArrayList<Trip> trips = new ArrayList<>();
     HashMap<Integer, Pair> stopToCoordinates = new HashMap<>();
     HashSet<Integer> usedRoutes = new HashSet<>();
@@ -34,10 +36,21 @@ public class BusConnection
     HashMap<Integer, Integer> routeToTrip = new HashMap<>();
     ArrayList<Trip> possibleTrips = new ArrayList<>();
 
-    public BusConnection(Pair<Double, Double> startCoordinates, Pair<Double, Double> endCoordinates)
+    public BusConnection(Pair<Double, Double> startCoordinates, Pair<Double, Double> endCoordinates) throws SQLException
     {
         startLocation = startCoordinates;
         endLocation = endCoordinates;
+        DriverManager.registerDriver(new com.mysql.cj.jdbc.Driver());
+        String connectionUrl = "jdbc:mysql://localhost:3306/GTFS";
+
+        try
+        {
+            con = DriverManager.getConnection(connectionUrl, "root", "root");
+        }
+        catch (SQLException e)
+        {
+            e.printStackTrace();
+        }
     }
 
     void closestBusStops(double lat, double lon, int searchLimit, ArrayList<Integer> idList, HashMap<Integer, Integer> aerialDistanceToStop) throws SQLException
@@ -207,77 +220,71 @@ public class BusConnection
             calculateCost();
         }
 
-        // NOTE: THIS FUNCTION SHOULD BE IMPROVED
-        // large amount of simple queries slows down the program significantly
+
         void calculateCost() throws SQLException
         {
 
             String query =
                     "SELECT stop_times.stop_id, stop_times.stop_sequence, stop_times.departure_time FROM stop_times WHERE stop_id = " + startId + " AND trip_id = " + tripId + ";";
 
-            DriverManager.registerDriver(new com.mysql.cj.jdbc.Driver());
-            String connectionUrl = "jdbc:mysql://localhost:3306/GTFS";
             int firstStopSequence = Integer.MAX_VALUE;
-            try(Connection conn = DriverManager.getConnection(connectionUrl, "root", "root");)
+
+            try (
+                    PreparedStatement ps = con.prepareStatement(query);
+                    ResultSet rs = ps.executeQuery())
             {
-                try (
-                        PreparedStatement ps = conn.prepareStatement(query);
-                        ResultSet rs = ps.executeQuery())
+                while (rs.next())
                 {
-                    while (rs.next())
+                    int stopId = rs.getInt("stop_times.stop_id");
+                    firstStopSequence = rs.getInt("stop_times.stop_sequence");
+                    Time arrivalTimeSql = rs.getTime("stop_times.departure_time");
+
+                    LocalTime arrivalTime = arrivalTimeSql.toLocalTime();
+
+                    LocalTime fixedTime = LocalTime.of(12, (int)Math.ceil(((double)distanceToStartStop.get(stopId) / 3600D)*60D));
+
+                    Duration duration = Duration.between(fixedTime, arrivalTime);
+
+                    //check if it's possible to get to the bus stop before bus's departure time
+                    if (duration.isNegative())
                     {
-                        int stopId = rs.getInt("stop_times.stop_id");
-                        firstStopSequence = rs.getInt("stop_times.stop_sequence");
-                        Time arrivalTimeSql = rs.getTime("stop_times.departure_time");
-
-                        LocalTime arrivalTime = arrivalTimeSql.toLocalTime();
-
-                        LocalTime fixedTime = LocalTime.of(12, (int)Math.ceil(((double)distanceToStartStop.get(stopId) / 3600D)*60D));
-
-                        Duration duration = Duration.between(fixedTime, arrivalTime);
-
-                        //check if it's possible to get to the bus stop before bus's departure time
-                        if (duration.isNegative())
-                        {
-                            cost = Integer.MAX_VALUE;
-                            conn.close();
-                            return;
-                        }
-                    }
-                }
-
-                query =
-                        "SELECT stop_times.stop_id, stop_times.stop_sequence, stop_times.arrival_time FROM stop_times WHERE stop_id = " + endId + " AND trip_id = " + tripId + ";";
-                try (
-                        PreparedStatement ps = conn.prepareStatement(query);
-                        ResultSet rs = ps.executeQuery())
-                {
-                    while (rs.next())
-                    {
-                        int stopId = rs.getInt("stop_times.stop_id");
-                        int stopSeq = rs.getInt("stop_times.stop_sequence");
-                        if (stopSeq < firstStopSequence)
-                        {
-                            conn.close();
-                            cost = Integer.MAX_VALUE;
-                            return;
-                        }
-                        Time arrivalTimeSql = rs.getTime("stop_times.arrival_time");
-
-                        LocalTime arrivalTime = arrivalTimeSql.toLocalTime();
-
-                        LocalTime fixedTime = LocalTime.of(12, 0);
-
-                        Duration duration = Duration.between(fixedTime, arrivalTime);
-                        cost = (int)duration.getSeconds()/60 + (int)Math.ceil(((double)distanceToEndStop.get(stopId) / 3600D)*60D);
-                        if (currBestTrip == null || currBestTrip.cost > cost)
-                        {
-                            currBestTrip = this;
-                            walkingTimeMinutes = (int)Math.ceil(((double)distanceToEndStop.get(stopId) / 3600D)*60D);
-                        }
+                        cost = Integer.MAX_VALUE;
+                        return;
                     }
                 }
             }
+
+            query =
+                    "SELECT stop_times.stop_id, stop_times.stop_sequence, stop_times.arrival_time FROM stop_times WHERE stop_id = " + endId + " AND trip_id = " + tripId + ";";
+            try (
+                    PreparedStatement ps = con.prepareStatement(query);
+                    ResultSet rs = ps.executeQuery())
+            {
+                while (rs.next())
+                {
+                    int stopId = rs.getInt("stop_times.stop_id");
+                    int stopSeq = rs.getInt("stop_times.stop_sequence");
+                    if (stopSeq < firstStopSequence)
+                    {
+                        cost = Integer.MAX_VALUE;
+                        return;
+                    }
+                    Time arrivalTimeSql = rs.getTime("stop_times.arrival_time");
+
+                    LocalTime arrivalTime = arrivalTimeSql.toLocalTime();
+
+                    LocalTime fixedTime = LocalTime.of(12, 0);
+
+                    Duration duration = Duration.between(fixedTime, arrivalTime);
+                    cost = (int) duration.getSeconds() / 60 + (int) Math.ceil(((double) distanceToEndStop.get(stopId) / 3600D) * 60D);
+                    if (currBestTrip == null || currBestTrip.cost > cost)
+                    {
+                        currBestTrip = this;
+                        walkingTimeMinutes = (int) Math.ceil(((double) distanceToEndStop.get(stopId) / 3600D) * 60D);
+                    }
+                }
+            }
+
 
         }
     }
