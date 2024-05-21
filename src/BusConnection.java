@@ -8,7 +8,11 @@ import java.util.HashSet;
 import java.util.List;
 
 public class BusConnection
-{
+{   
+    //Database setting
+    private static final String URL = "jdbc:mysql://localhost:3306/GTFS";
+    private static final String USER = "root";
+    private static final String PASSWORD = "your_new_password";
     //ArrayList<Integer> acceptedRoutes;
     Trip currBestTrip;
     Pair<Double, Double> startLocation;
@@ -62,10 +66,9 @@ public class BusConnection
                 + searchLimit + ";";
 
         DriverManager.registerDriver(new com.mysql.cj.jdbc.Driver());
-        String connectionUrl = "jdbc:mysql://localhost:3306/GTFS";
 
         try (
-                Connection conn = DriverManager.getConnection(connectionUrl, "root", "root");
+                Connection conn = DriverManager.getConnection(URL, USER, PASSWORD);
                 PreparedStatement ps = conn.prepareStatement(query);
                 ResultSet rs = ps.executeQuery())
         {
@@ -98,10 +101,9 @@ public class BusConnection
                 "ORDER BY stop_times.departure_time ASC;";
 
         DriverManager.registerDriver(new com.mysql.cj.jdbc.Driver());
-        String connectionUrl = "jdbc:mysql://localhost:3306/GTFS";
         try (
-                Connection conn = DriverManager.getConnection(connectionUrl, "root", "root");
-                PreparedStatement ps = conn.prepareStatement(query);
+            Connection conn = DriverManager.getConnection(URL, USER, PASSWORD);
+            PreparedStatement ps = conn.prepareStatement(query);
                 ResultSet rs = ps.executeQuery())
         {
             while (rs.next())
@@ -136,28 +138,23 @@ public class BusConnection
         }
     }
 
-    void calculateRoutes() throws SQLException
-    {
-
+    void calculateRoutes() throws SQLException {
         HashSet<Integer> availableStartRoutes = new HashSet<>();
         getAllAcceptedRoutes(startStopIds, availableStartRoutes, true);
-
+    
         HashSet<Integer> availableEndRoutes = new HashSet<>();
         getAllAcceptedRoutes(endStopIds, availableEndRoutes, false);
-
+    
         List<Integer> acceptedRoutes = availableStartRoutes.stream()
                 .filter(availableEndRoutes::contains)
                 .toList();
-
-
-        for (int i = 0; i < acceptedRoutes.size(); i++)
-        {
+        for (int i = 0; i < acceptedRoutes.size(); i++) {
             Integer route = acceptedRoutes.get(i);
-
             Trip trip = new Trip(routeToStartStop.get(route), routeToEndStop.get(route), route);
-            trips.add(trip);
+            trips.add(trip);        
         }
     }
+    
 
     public static void main(String... args) throws SQLException
     {
@@ -171,24 +168,27 @@ public class BusConnection
         x.findBestTrip();
 
     }
-
-    void findBestTrip() throws SQLException
-    {
+    void findBestTrip() throws SQLException {
         closestBusStops(startLocation.first, startLocation.second, 5, startStopIds, distanceToStartStop);
         closestBusStops(endLocation.first, endLocation.second, 5, endStopIds, distanceToEndStop);
         calculateRoutes();
-
+    
+        // Ensure currBestTrip is not null
+        if (currBestTrip == null) {
+            throw new IllegalStateException("No valid trip found. currBestTrip is null.");
+        }
+    
         double exactWalkingDistance = (double) new ExactPathCalculator().getPath(stopToCoordinates.get(currBestTrip.endId), endLocation).second;
-
+    
         currBestTrip.cost -= currBestTrip.walkingTimeMinutes;
-        currBestTrip.cost += (int)Math.ceil((exactWalkingDistance/4500D) * 60D);
-        System.out.println("The trips takes: " + currBestTrip.cost + " min");
-
+        currBestTrip.cost += (int) Math.ceil((exactWalkingDistance / 4500D) * 60D);
+        System.out.println("The trip takes: " + currBestTrip.cost + " min");
+    
         System.out.println("Trip's id: " + currBestTrip.tripId);
         System.out.println("Starting bus stop's id: " + currBestTrip.startId);
         System.out.println("Destination bus stop's id: " + currBestTrip.endId);
-
     }
+    
 
 
 
@@ -216,9 +216,8 @@ public class BusConnection
                     "SELECT stop_times.stop_id, stop_times.stop_sequence, stop_times.departure_time FROM stop_times WHERE stop_id = " + startId + " AND trip_id = " + tripId + ";";
 
             DriverManager.registerDriver(new com.mysql.cj.jdbc.Driver());
-            String connectionUrl = "jdbc:mysql://localhost:3306/GTFS";
             int firstStopSequence = Integer.MAX_VALUE;
-            try(Connection conn = DriverManager.getConnection(connectionUrl, "root", "root");)
+            Connection conn = DriverManager.getConnection(URL, USER, PASSWORD);
             {
                 try (
                         PreparedStatement ps = conn.prepareStatement(query);
