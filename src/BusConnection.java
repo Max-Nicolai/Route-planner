@@ -9,6 +9,10 @@ import java.util.List;
 
 public class BusConnection
 {
+    //Database setting
+    private static final String URL = "jdbc:mysql://localhost:3306/GTFS";
+    private static final String USER = "root";
+    private static final String PASSWORD = "your_new_password";
     //ArrayList<Integer> acceptedRoutes;
     Trip currBestTrip;
     Pair<Double, Double> startLocation;
@@ -75,10 +79,9 @@ public class BusConnection
                 + searchLimit + ";";
 
         DriverManager.registerDriver(new com.mysql.cj.jdbc.Driver());
-        String connectionUrl = "jdbc:mysql://localhost:3306/GTFS";
 
         try (
-                Connection conn = DriverManager.getConnection(connectionUrl, "root", "root");
+                Connection conn = DriverManager.getConnection(URL, USER, PASSWORD);
                 PreparedStatement ps = conn.prepareStatement(query);
                 ResultSet rs = ps.executeQuery())
         {
@@ -111,10 +114,9 @@ public class BusConnection
                 "ORDER BY stop_times.departure_time ASC;";
 
         DriverManager.registerDriver(new com.mysql.cj.jdbc.Driver());
-        String connectionUrl = "jdbc:mysql://localhost:3306/GTFS";
         try (
-                Connection conn = DriverManager.getConnection(connectionUrl, "root", "root");
-                PreparedStatement ps = conn.prepareStatement(query);
+            Connection conn = DriverManager.getConnection(URL, USER, PASSWORD);
+            PreparedStatement ps = conn.prepareStatement(query);
                 ResultSet rs = ps.executeQuery())
         {
             while (rs.next())
@@ -191,17 +193,23 @@ public class BusConnection
         closestBusStops(endLocation.first, endLocation.second, 5, endStopIds, distanceToEndStop);
         calculateRoutes();
 
+        // Ensure currBestTrip is not null
+        if (currBestTrip == null) {
+            throw new IllegalStateException("No valid trip found. currBestTrip is null.");
+        }
+
         double exactWalkingDistance = (double) new ExactPathCalculator().getPath(stopToCoordinates.get(currBestTrip.endId), endLocation).second;
 
         currBestTrip.cost -= currBestTrip.walkingTimeMinutes;
-        currBestTrip.cost += (int)Math.ceil((exactWalkingDistance/4500D) * 60D);
-        System.out.println("The trips takes: " + currBestTrip.cost + " min");
+        currBestTrip.cost += (int) Math.ceil((exactWalkingDistance / 4500D) * 60D);
+        System.out.println("The trip takes: " + currBestTrip.cost + " min");
 
         System.out.println("Trip's id: " + currBestTrip.tripId);
         System.out.println("Starting bus stop's id: " + currBestTrip.startId);
         System.out.println("Destination bus stop's id: " + currBestTrip.endId);
 
     }
+
 
 
 
