@@ -215,7 +215,7 @@ public class BusConnection {
                 "BETWEEN " +
                 "(SELECT s1.shape_dist_traveled FROM stop_times s1 WHERE stop_id = 2578425 LIMIT 1) " +
                 "AND " +
-                "(SELECT s2.shape_dist_traveled FROM stop_times s2 WHERE stop_id = 2578132 LIMIT 1)";
+                "(SELECT s2.shape_dist_traveled FROM stop_times s2 WHERE stop_id = 2578132 LIMIT 1) AND s.shape_id = 1129966";
 
         try (
                 Connection conn = DriverManager.getConnection(URL, USER, PASSWORD);
