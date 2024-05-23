@@ -120,6 +120,35 @@ public class MapViewer {
         mapViewer.setAddressLocation(middlepoint);
     }
 
+    public static void drawPath(float lat1, float lon1, float lat2, float lon2, boolean isFirstIndex,
+            boolean isLastIndex) {
+
+        GeoPosition waypoint1 = new GeoPosition(lat1, lon1);
+        GeoPosition waypoint2 = new GeoPosition(lat2, lon2);
+        if (isFirstIndex) {
+            waypoints.add(new DefaultWaypoint(waypoint1));
+        }
+        if (isLastIndex) {
+            waypoints.add(new DefaultWaypoint(waypoint2));
+        }
+
+        WaypointPainter<Waypoint> waypointPainter = new WaypointPainter<>();
+        waypointPainter.setWaypoints(waypoints);
+
+        // draw the line between waypoints
+        List<GeoPosition> newWaypoints = Arrays.asList(waypoint1, waypoint2);
+        roadTrack.addAll(newWaypoints);
+        RoadPainter roadPainter = new RoadPainter(roadTrack);
+        CompoundPainter<JXMapViewer> painter = new CompoundPainter<>(waypointPainter, roadPainter);
+        mapViewer.setOverlayPainter(painter);
+
+        // Center the map to be in between the two points
+        double middleLat = (lat1 + lat2) / 2;
+        double middleLong = (lon1 + lon2) / 2;
+        GeoPosition middlepoint = new GeoPosition(middleLat, middleLong);
+        mapViewer.setAddressLocation(middlepoint);
+    }
+
     // draws path between two points
     public static void drawStraightPath() {
         // DistanceCalculator dc = new DistanceCalculator();
