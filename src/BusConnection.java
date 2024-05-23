@@ -193,7 +193,7 @@ public class BusConnection {
         currBestTrip.cost -= currBestTrip.walkingTimeMinutes;
         currBestTrip.cost += (int) Math.ceil((exactWalkingDistance / 4500D) * 60D);
 
-        getTripPath();
+        getTripPathAndDisplay();
 
         System.out.println("The trip takes: " + currBestTrip.cost + " min");
 
@@ -202,20 +202,38 @@ public class BusConnection {
         System.out.println("Destination bus stop's id: " + currBestTrip.endId);
     }
 
-    void getTripPath() throws SQLException {
+    int getShapeIdOfTrip(Trip trip) throws SQLException {
+        String query = "SELECT shape_id FROM trips WHERE trip_id = " + trip.tripId;
+
+        try (
+                Connection conn = DriverManager.getConnection(URL, USER, PASSWORD);
+                PreparedStatement ps = conn.prepareStatement(query);
+                ResultSet rs = ps.executeQuery()) {
+            while (rs.next()) {
+                int shapeLat = rs.getInt("shape_id");
+                return shapeLat;
+            }
+        }
+
+        throw new IllegalStateException("Could not find shape id of specified trip");
+    }
+
+    void getTripPathAndDisplay() throws SQLException {
         // get shapeId, shapeDistTravelled of the starting bus stop
         // get shapeDistTravelled of the ending bus stop
 
         // query all shapes between shapeDistTravelled of the starting bus stop and
         // shapeDistTravelled of the ending bus stop
 
-        int shapeDistTravelledStart, shapeDistTravelledEnd;
-
         String query = "SELECT * FROM shapes s WHERE s.shape_dist_traveled " +
                 "BETWEEN " +
-                "(SELECT s1.shape_dist_traveled FROM stop_times s1 WHERE stop_id = 2578425 LIMIT 1) " +
+                "(SELECT s1.shape_dist_traveled FROM stop_times s1 WHERE stop_id = " + currBestTrip.startId
+                + " LIMIT 1) " +
                 "AND " +
-                "(SELECT s2.shape_dist_traveled FROM stop_times s2 WHERE stop_id = 2578132 LIMIT 1) AND s.shape_id = 1129966";
+                "(SELECT s2.shape_dist_traveled FROM stop_times s2 WHERE stop_id = " + currBestTrip.endId + " LIMIT 1) "
+                +
+                "AND s.shape_id = " + getShapeIdOfTrip(currBestTrip);
+        // AND shape id equal to shape id in the best trip
 
         try (
                 Connection conn = DriverManager.getConnection(URL, USER, PASSWORD);
