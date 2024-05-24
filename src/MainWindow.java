@@ -249,9 +249,9 @@ public class MainWindow extends javax.swing.JFrame {
 
         double[] coordinates0 = DistanceCalculator.findCoordinates(firstPostcode);
         double[] coordinates1 = DistanceCalculator.findCoordinates(secondPostcode);
-
         DistanceCalculator.init(coordinates0[0], coordinates0[1], coordinates1[0], coordinates1[1]);
-
+        Pair<Double, Double> s = new Pair<>(coordinates0[0],coordinates0[1]);
+        Pair<Double, Double> e = new Pair<>(coordinates1[0],coordinates1[1]);
         // draw a line marking a path between two points
         String selectedMode = (String) mode_combo.getSelectedItem();
         switch (selectedMode) {
@@ -259,6 +259,13 @@ public class MainWindow extends javax.swing.JFrame {
                 MapViewer.drawExactPath(coordinates0, coordinates1);
                 break;
             case "Bus mode (closest distance)":
+                        BusConnection x;
+                        try {
+                                x = new BusConnection(s, e);
+                                x.findBestTrip();
+                        } catch (SQLException e1) {
+                                e1.printStackTrace();
+                        }
             case "Bus mode (less time)":
                 MapViewer.drawStraightPath();// need to change to the new one
                 break;
@@ -266,7 +273,7 @@ public class MainWindow extends javax.swing.JFrame {
                 break;
         }
 
-        MapViewer.clearWaypoints();
+        // MapViewer.clearWaypoints();
 
         // calculate and display the distance between two points
         double distance = DistanceCalculator.calculateDistance(
@@ -369,12 +376,12 @@ public class MainWindow extends javax.swing.JFrame {
             }
         });
 
-        Pair<Double, Double> s = new Pair<>(50.842150, 5.686080);
+        // Pair<Double, Double> s = new Pair<>(50.842150, 5.686080);
         // dest coordinates
-        Pair<Double, Double> e = new Pair<>(50.837029, 5.712795);
+        // Pair<Double, Double> e = new Pair<>(50.837029, 5.712795);
         // 50.842150, 5.686080
-        BusConnection x = new BusConnection(s, e);
-        x.findBestTrip();
+        // BusConnection x = new BusConnection(s, e);
+        // x.findBestTrip();
     }
 
     // Variables declaration - do not modify

@@ -9,11 +9,11 @@ import java.util.List;
 
 public class BusConnection {
     // Database setting
-    // private static final String URL = "jdbc:mysql://localhost:3306/GTFS";
+    // private static final String URL = "jdbc:mysql://localhost:3306/gtfs";
     private static final String URL = "jdbc:mysql://localhost:3306/transitor";
     private static final String USER = "root";
     // private static final String PASSWORD = "root";
-    private static final String PASSWORD = "123";
+    // private static final String PASSWORD = "your_new_password";
 
     Trip currBestTrip;
     Pair<Double, Double> startLocation;
@@ -106,7 +106,7 @@ public class BusConnection {
     void getRoutesFromStopId(int stopId, HashSet<Integer> routes, boolean isStart) throws SQLException {
         String query = "SELECT stop_times.stop_id, trips.trip_id, trips.route_id FROM stop_times " +
         // "LEFT JOIN GTFS.trips ON stop_times.trip_id = trips.trip_id " +
-                "LEFT JOIN transitor.trips ON stop_times.trip_id = trips.trip_id " +
+                "LEFT JOIN trips ON stop_times.trip_id = trips.trip_id " +
                 "WHERE stop_id = " + stopId
                 + " AND stop_times.departure_time > time('12:00:00') AND stop_times.departure_time <= time('13:30:00') "
                 +
