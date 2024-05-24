@@ -194,7 +194,6 @@ public class BusConnection {
         currBestTrip.cost += (int) Math.ceil((exactWalkingDistance / 4500D) * 60D);
 
         getTripPathAndDisplay();
-
         System.out.println("The trip takes: " + currBestTrip.cost + " min");
 
         System.out.println("Trip's id: " + currBestTrip.tripId);
@@ -227,11 +226,11 @@ public class BusConnection {
 
         String query = "SELECT * FROM shapes s WHERE s.shape_dist_traveled " +
                 "BETWEEN " +
-                "(SELECT s1.shape_dist_traveled FROM stop_times s1 WHERE stop_id = " + currBestTrip.startId
-                + " LIMIT 1) " +
+                "(SELECT s1.shape_dist_traveled FROM stop_times s1 WHERE stop_id = " + currBestTrip.startId +
+                " AND s1.trip_id = " + currBestTrip.tripId + " LIMIT 1) " +
                 "AND " +
-                "(SELECT s2.shape_dist_traveled FROM stop_times s2 WHERE stop_id = " + currBestTrip.endId + " LIMIT 1) "
-                +
+                "(SELECT s2.shape_dist_traveled FROM stop_times s2 WHERE stop_id = " + currBestTrip.endId +
+                " AND s2.trip_id = " + currBestTrip.tripId + " LIMIT 1) " +
                 "AND s.shape_id = " + getShapeIdOfTrip(currBestTrip);
         // AND shape id equal to shape id in the best trip
 
@@ -247,6 +246,10 @@ public class BusConnection {
             }
         }
 
+        displayBusPath();
+    }
+
+    void displayBusPath() {
         for (int i = 0; i < pathCoordinates.size() - 1; i++) {
             boolean isFirstIndex = i == 1 ? true : false;
             boolean isLastIndex = i == pathCoordinates.size() - 2 ? true : false;
