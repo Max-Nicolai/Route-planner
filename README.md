@@ -35,3 +35,4 @@ The workspace contains two folders by default, where:
 The `JAVA PROJECTS` view allows you to manage your dependencies. More details can be found [here](https://github.com/microsoft/vscode-java-dependency#manage-dependencies).
 
 #### Project contains information from Overpass API 0.7.61.5 4133829e, which is made available here under the Open Database License (ODbL).
+.
