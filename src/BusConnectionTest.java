@@ -1,5 +1,6 @@
+import org.junit.Test;
 import org.junit.jupiter.api.Assertions;
-import org.junit.jupiter.api.Test;
+//import org.junit.jupiter.api.Test;
 
 import java.sql.SQLException;
 import java.time.LocalTime;
@@ -84,7 +85,7 @@ public class BusConnectionTest {
         busConnection.calculateRoutes();
 
         // Call the method
-        busConnection.findBestTrip();
+        busConnection.findBestTrip(5);
 
         // Assertions
         Assertions.assertNotNull(busConnection.currBestTrip);
@@ -118,7 +119,7 @@ public class BusConnectionTest {
         // No routes available
 
         // Call the method
-        busConnection.findBestTrip();
+        busConnection.findBestTrip(5);
 
         // Assertions
         Assertions.assertNull(busConnection.currBestTrip);

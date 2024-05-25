@@ -243,6 +243,25 @@ public class MainWindow extends javax.swing.JFrame {
         pack();
     }// </editor-fold>
 
+    private void busMode(Pair<Double, Double> s, Pair<Double, Double> e)
+    {
+        boolean tripFound = false;
+        int searchLimit = 4;
+        while (!tripFound && searchLimit <= 32)
+        {
+            BusConnection x;
+            try
+            {
+                x = new BusConnection(s, e);
+                tripFound = x.findBestTrip(searchLimit);
+            }
+            catch (SQLException e1)
+            {
+                e1.printStackTrace();
+            }
+            searchLimit *= 2;
+        }
+    }
     private void submitButtonActionPerformed(java.awt.event.ActionEvent evt) {
         String firstPostcode = firstPostcodeField.getText().replaceAll("\\s+", "").toUpperCase();
         String secondPostcode = secondPostcodeField.getText().replaceAll("\\s+", "").toUpperCase();
@@ -259,13 +278,8 @@ public class MainWindow extends javax.swing.JFrame {
                 MapViewer.drawExactPath(coordinates0, coordinates1);
                 break;
             case "Bus mode (closest distance)":
-                        BusConnection x;
-                        try {
-                                x = new BusConnection(s, e);
-                                x.findBestTrip();
-                        } catch (SQLException e1) {
-                                e1.printStackTrace();
-                        }
+                busMode(s, e);
+                break;
             case "Bus mode (less time)":
                 MapViewer.drawStraightPath();// need to change to the new one
                 break;

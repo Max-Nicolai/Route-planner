@@ -1,24 +1,24 @@
 import java.sql.*;
 import java.time.Duration;
-import java.time.Instant;
 import java.time.LocalTime;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 
-public class BusConnection {
+public class BusConnection
+{
     // Database setting
     // private static final String URL = "jdbc:mysql://localhost:3306/gtfs";
-    private static final String URL = "jdbc:mysql://localhost:3306/transitor";
+    private static final String URL = "jdbc:mysql://localhost:3306/GTFS";
     private static final String USER = "root";
-    // private static final String PASSWORD = "root";
+    private static final String PASSWORD = "root";
     // private static final String PASSWORD = "your_new_password";
 
     Trip currBestTrip;
     Pair<Double, Double> startLocation;
     Pair<Double, Double> endLocation;
-    ArrayList<Pair> pathCoordinates = new ArrayList<Pair>();
+    ArrayList<Pair<Double, Double>> pathCoordinates = new ArrayList<>();
 
     Connection con;
 
@@ -41,24 +41,29 @@ public class BusConnection {
     HashMap<Integer, Integer> routeToEndStop = new HashMap<>();
     HashMap<Integer, Integer> routeToTrip = new HashMap<>();
     ArrayList<Trip> possibleTrips = new ArrayList<>();
+    HashMap<Integer, BusInfo> busInfo = new HashMap<>();
 
     public BusConnection(Pair<Double, Double> startCoordinates, Pair<Double, Double> endCoordinates)
-            throws SQLException {
+            throws SQLException
+    {
         startLocation = startCoordinates;
         endLocation = endCoordinates;
         DriverManager.registerDriver(new com.mysql.cj.jdbc.Driver());
         // String connectionUrl = "jdbc:mysql://localhost:3306/GTFS";
         String connectionUrl = URL;
 
-        try {
+        try
+        {
             con = DriverManager.getConnection(connectionUrl, "root", PASSWORD);
-        } catch (SQLException e) {
+        } catch (SQLException e)
+        {
             e.printStackTrace();
         }
     }
 
     void closestBusStops(double lat, double lon, int searchLimit, ArrayList<Integer> idList,
-            HashMap<Integer, Integer> aerialDistanceToStop) throws SQLException {
+                         HashMap<Integer, Integer> aerialDistanceToStop) throws SQLException
+    {
         String query = "SELECT \n" +
                 "  stop_id,\n" +
                 "  stop_lat ,\n" +
@@ -73,7 +78,6 @@ public class BusConnection {
                 "  ) AS distance\n" +
                 "FROM\n" +
                 "  stops \n" +
-                "HAVING distance <= 850 \n" +
                 "ORDER BY\n" +
                 "  distance\n" +
                 "LIMIT\n "
@@ -84,8 +88,10 @@ public class BusConnection {
         try (
                 Connection conn = DriverManager.getConnection(URL, USER, PASSWORD);
                 PreparedStatement ps = conn.prepareStatement(query);
-                ResultSet rs = ps.executeQuery()) {
-            while (rs.next()) {
+                ResultSet rs = ps.executeQuery())
+        {
+            while (rs.next())
+            {
                 int stopId = rs.getInt("stop_id");
                 int distance = rs.getInt("distance");
 
@@ -98,15 +104,18 @@ public class BusConnection {
 
             }
             conn.close();
-        } catch (SQLException e) {
+        } catch (SQLException e)
+        {
             e.printStackTrace();
         }
     }
 
-    void getRoutesFromStopId(int stopId, HashSet<Integer> routes, boolean isStart) throws SQLException {
-        String query = "SELECT stop_times.stop_id, trips.trip_id, trips.route_id FROM stop_times " +
-        // "LEFT JOIN GTFS.trips ON stop_times.trip_id = trips.trip_id " +
+    void getRoutesFromStopId(int stopId, HashSet<Integer> routes, boolean isStart) throws SQLException
+    {
+        String query = "SELECT stop_times.stop_id, trips.trip_id, stop_times.stop_sequence, " +
+                "stop_times.arrival_time, stop_times.departure_time, trips.trip_headsign, routes.route_short_name FROM stop_times " +
                 "LEFT JOIN trips ON stop_times.trip_id = trips.trip_id " +
+                "LEFT JOIN routes ON routes.route_id = trips.route_id " +
                 "WHERE stop_id = " + stopId
                 + " AND stop_times.departure_time > time('12:00:00') AND stop_times.departure_time <= time('13:30:00') "
                 +
@@ -116,36 +125,54 @@ public class BusConnection {
         try (
                 Connection conn = DriverManager.getConnection(URL, USER, PASSWORD);
                 PreparedStatement ps = conn.prepareStatement(query);
-                ResultSet rs = ps.executeQuery()) {
-            while (rs.next()) {
+                ResultSet rs = ps.executeQuery())
+        {
+            while (rs.next())
+            {
 
-                // int routeID = rs.getInt("trips.route_id");
-                int routeID = rs.getInt("trips.trip_id");
+                int tripID = rs.getInt("trips.trip_id");
+                if (!busInfo.containsKey(tripID))
+                {
+                    String hs = rs.getString("trips.trip_headsign");
+                    String no = rs.getString("routes.route_short_name");
+                    BusInfo binf = new BusInfo(hs, no);
+                    busInfo.put(tripID, binf);
+                }
+                if (busInfo.containsKey(tripID) && !busInfo.get(tripID).stopInfoHashMap.containsKey(stopId))
+                {
+                    int stopSeq = rs.getInt("stop_times.stop_sequence");
+                    Time arrivalTimeSql = rs.getTime("stop_times.arrival_time");
+                    Time departureTimeSql = rs.getTime("stop_times.departure_time");
+                    StopInfo si = new StopInfo(departureTimeSql, arrivalTimeSql, stopSeq);
+                    busInfo.get(tripID).stopInfoHashMap.put(stopId, si);
+                }
 
                 // stop ids are sorted by distance, therefore first bus stop which contains
                 // given route is the closest to the start/end location
-                if (isStart) {
-                    routeToStartStop.putIfAbsent(routeID, stopId);
-                } else {
-                    routeToEndStop.putIfAbsent(routeID, stopId);
+                if (isStart)
+                {
+                    routeToStartStop.putIfAbsent(tripID, stopId);
+                } else
+                {
+                    routeToEndStop.putIfAbsent(tripID, stopId);
                 }
 
-                // int tripID = rs.getInt("trips.trip_id");
-                // routeToTrip.putIfAbsent(routeID, tripID);
-
-                routes.add(routeID);
+                routes.add(tripID);
             }
         }
     }
 
     void getAllAcceptedRoutes(ArrayList<Integer> busStops, HashSet<Integer> availableRoutes, boolean isStart)
-            throws SQLException {
-        for (Integer stopId : busStops) {
+            throws SQLException
+    {
+        for (Integer stopId : busStops)
+        {
             getRoutesFromStopId(stopId, availableRoutes, isStart);
         }
     }
 
-    void calculateRoutes() throws SQLException {
+    void calculateRoutes() throws SQLException
+    {
 
         HashSet<Integer> availableStartRoutes = new HashSet<>();
         getAllAcceptedRoutes(startStopIds, availableStartRoutes, true);
@@ -157,7 +184,8 @@ public class BusConnection {
                 .filter(availableEndRoutes::contains)
                 .toList();
 
-        for (int i = 0; i < acceptedRoutes.size(); i++) {
+        for (int i = 0; i < acceptedRoutes.size(); i++)
+        {
             Integer route = acceptedRoutes.get(i);
 
             Trip trip = new Trip(routeToStartStop.get(route), routeToEndStop.get(route), route);
@@ -165,7 +193,8 @@ public class BusConnection {
         }
     }
 
-    public static void main(String... args) throws SQLException {
+    public static void main(String... args) throws SQLException
+    {
         // Pair<Double, Double> s = new Pair<>(50.842615, 5.702866);
         // start coordinates
         Pair<Double, Double> s = new Pair<>(50.842150, 5.686080);
@@ -173,42 +202,81 @@ public class BusConnection {
         Pair<Double, Double> e = new Pair<>(50.837029, 5.712795);
         // 50.842150, 5.686080
         BusConnection x = new BusConnection(s, e);
-        x.findBestTrip();
+        x.findBestTrip(4);
 
     }
 
-    void findBestTrip() throws SQLException {
-        closestBusStops(startLocation.first, startLocation.second, 5, startStopIds, distanceToStartStop);
-        closestBusStops(endLocation.first, endLocation.second, 5, endStopIds, distanceToEndStop);
+    volatile Pair<ArrayList<Pair<Double, Double>>, Double> startWalk;
+    volatile Pair<ArrayList<Pair<Double, Double>>, Double> endWalk;
+
+    boolean findBestTrip(int searchLimit) throws SQLException
+    {
+
+        closestBusStops(startLocation.first, startLocation.second, searchLimit, startStopIds, distanceToStartStop);
+        closestBusStops(endLocation.first, endLocation.second, searchLimit, endStopIds, distanceToEndStop);
         calculateRoutes();
 
-        // Ensure currBestTrip is not null
-        if (currBestTrip == null) {
-            throw new IllegalStateException("No valid trip found. currBestTrip is null.");
+        // if currBestTrip is null return false - Failure Code
+        if (currBestTrip == null)
+        {
+            return false;
         }
 
-        double exactWalkingDistance = (double) new ExactPathCalculator()
-                .getPath(stopToCoordinates.get(currBestTrip.endId), endLocation).second;
+        Thread t1 = new Thread(() ->
+        {
+            startWalk = new ExactPathCalculator().getPath(startLocation, stopToCoordinates.get(currBestTrip.startId));
+        });
+        Thread t2 = new Thread(() ->
+        {
+            endWalk = new ExactPathCalculator().getPath(stopToCoordinates.get(currBestTrip.endId), endLocation);
+        });
+
+        t1.start();
+        t2.start();
+
+        try
+        {
+            t1.join();
+            t2.join();
+        } catch (InterruptedException e)
+        {
+            throw new RuntimeException(e);
+        }
+
+        double exactWalkingDistance = endWalk.second;
 
         currBestTrip.cost -= currBestTrip.walkingTimeMinutes;
-        currBestTrip.cost += (int) Math.ceil((exactWalkingDistance / 4500D) * 60D);
+        currBestTrip.cost += (int) Math.ceil((exactWalkingDistance / 5000D) * 60D);
 
+        displayPath(startWalk.first);
         getTripPathAndDisplay();
+        displayPath(endWalk.first);
+
         System.out.println("The trip takes: " + currBestTrip.cost + " min");
 
         System.out.println("Trip's id: " + currBestTrip.tripId);
         System.out.println("Starting bus stop's id: " + currBestTrip.startId);
         System.out.println("Destination bus stop's id: " + currBestTrip.endId);
+
+        System.out.println("Bus Number: " + busInfo.get(currBestTrip.tripId).busNumber);
+        System.out.println("Bus Headsign: " + busInfo.get(currBestTrip.tripId).headsign);
+        System.out.println("Walking distance: " + (startWalk.second + endWalk.second));
+
+        // if valid trip exists return true - Success code
+        return true;
     }
 
-    int getShapeIdOfTrip(Trip trip) throws SQLException {
+    int getShapeIdOfTrip(Trip trip) throws SQLException
+    {
         String query = "SELECT shape_id FROM trips WHERE trip_id = " + trip.tripId;
 
         try (
                 Connection conn = DriverManager.getConnection(URL, USER, PASSWORD);
                 PreparedStatement ps = conn.prepareStatement(query);
-                ResultSet rs = ps.executeQuery()) {
-            while (rs.next()) {
+                ResultSet rs = ps.executeQuery())
+        {
+            while (rs.next())
+            {
                 int shapeLat = rs.getInt("shape_id");
                 return shapeLat;
             }
@@ -217,28 +285,32 @@ public class BusConnection {
         throw new IllegalStateException("Could not find shape id of specified trip");
     }
 
-    void getTripPathAndDisplay() throws SQLException {
+    void getTripPathAndDisplay() throws SQLException
+    {
         // get shapeId, shapeDistTravelled of the starting bus stop
         // get shapeDistTravelled of the ending bus stop
 
         // query all shapes between shapeDistTravelled of the starting bus stop and
         // shapeDistTravelled of the ending bus stop
 
-        String query = "SELECT * FROM shapes s WHERE s.shape_dist_traveled " +
+        String query = "SELECT * FROM shapes s WHERE " + "s.shape_id = " + getShapeIdOfTrip(currBestTrip) +
+                " AND s.shape_dist_traveled " +
                 "BETWEEN " +
                 "(SELECT s1.shape_dist_traveled FROM stop_times s1 WHERE stop_id = " + currBestTrip.startId +
                 " AND s1.trip_id = " + currBestTrip.tripId + " LIMIT 1) " +
                 "AND " +
                 "(SELECT s2.shape_dist_traveled FROM stop_times s2 WHERE stop_id = " + currBestTrip.endId +
-                " AND s2.trip_id = " + currBestTrip.tripId + " LIMIT 1) " +
-                "AND s.shape_id = " + getShapeIdOfTrip(currBestTrip);
+                " AND s2.trip_id = " + currBestTrip.tripId + " LIMIT 1) ORDER BY s.shape_dist_traveled";
+
         // AND shape id equal to shape id in the best trip
 
         try (
                 Connection conn = DriverManager.getConnection(URL, USER, PASSWORD);
                 PreparedStatement ps = conn.prepareStatement(query);
-                ResultSet rs = ps.executeQuery()) {
-            while (rs.next()) {
+                ResultSet rs = ps.executeQuery())
+        {
+            while (rs.next())
+            {
                 double shapeLat = rs.getDouble("shape_pt_lat");
                 double shapeLon = rs.getDouble("shape_pt_lon");
                 Pair coordinates = new Pair(shapeLat, shapeLon);
@@ -246,103 +318,117 @@ public class BusConnection {
             }
         }
 
-        displayBusPath();
+        displayPath(pathCoordinates);
     }
 
-    void displayBusPath() {
-        for (int i = 0; i < pathCoordinates.size() - 1; i++) {
-            boolean isFirstIndex = i == 1 ? true : false;
-            boolean isLastIndex = i == pathCoordinates.size() - 2 ? true : false;
+    void displayPath(ArrayList<Pair<Double, Double>> coords)
+    {
+        for (int i = 0; i < coords.size() - 1; i++)
+        {
+            boolean isFirstIndex = i == 0 ? true : false;
+            boolean isLastIndex = i == coords.size() - 2 ? true : false;
 
             MapViewer.drawPath(
-                    (double) pathCoordinates.get(i).first,
-                    (double) pathCoordinates.get(i).second,
-                    (double) pathCoordinates.get(i + 1).first,
-                    (double) pathCoordinates.get(i + 1).second, isFirstIndex, isLastIndex);
+                    coords.get(i).first,
+                    coords.get(i).second,
+                    coords.get(i + 1).first,
+                    coords.get(i + 1).second, isFirstIndex, isLastIndex);
         }
     }
 
-    class Trip {
+    class Trip
+    {
         int startId;
         int startStopSeq;
         int endStopSeq;
         int endId;
         int tripId;
+        String headSign;
+        String busNumber;
+        Time departureTimeSql;
+        Time arrivalTimeSql;
         int cost;
         int walkingTimeMinutes;
 
-        public Trip(int s, int e, int t) throws SQLException {
+        public Trip(int s, int e, int t) throws SQLException
+        {
             startId = s;
             endId = e;
             tripId = t;
-            startStopSeq = Integer.MAX_VALUE;
+            startStopSeq = busInfo.get(tripId).stopInfoHashMap.get(startId).stopSeq;
+            endStopSeq = busInfo.get(tripId).stopInfoHashMap.get(endId).stopSeq;
+            headSign = busInfo.get(tripId).headsign;
+            busNumber = busInfo.get(tripId).busNumber;
+            departureTimeSql = busInfo.get(tripId).stopInfoHashMap.get(startId).departureTimeSql;
+            arrivalTimeSql = busInfo.get(tripId).stopInfoHashMap.get(endId).arrivalTimeSql;
             calculateCost();
         }
 
-        void calculateCost() throws SQLException {
+        void calculateCost()
+        {
 
-            String query = "SELECT stop_times.stop_id, stop_times.stop_sequence, stop_times.departure_time FROM stop_times WHERE stop_id = "
-                    + startId + " AND trip_id = " + tripId + ";";
+            LocalTime departureTime = departureTimeSql.toLocalTime();
 
-            try (
-                    PreparedStatement ps = con.prepareStatement(query);
-                    ResultSet rs = ps.executeQuery()) {
-                while (rs.next()) {
-                    int stopId = rs.getInt("stop_times.stop_id");
-                    startStopSeq = rs.getInt("stop_times.stop_sequence");
-                    Time arrivalTimeSql = rs.getTime("stop_times.departure_time");
+            LocalTime fixedTime = LocalTime.of(12,
+                    (int) Math.ceil(((double) distanceToStartStop.get(startId) / 3600D) * 60D));
 
-                    LocalTime arrivalTime = arrivalTimeSql.toLocalTime();
-
-                    LocalTime fixedTime = LocalTime.of(12,
-                            (int) Math.ceil(((double) distanceToStartStop.get(stopId) / 3600D) * 60D));
-
-                    Duration duration = Duration.between(fixedTime, arrivalTime);
-
-                    // check if it's possible to get to the bus stop before bus's departure time
-                    if (duration.isNegative()) {
-                        cost = Integer.MAX_VALUE;
-                        return;
-                    }
-                }
+            // check if it's possible to get to the bus stop before bus's departure time
+            if (Duration.between(fixedTime, departureTime).isNegative() || endStopSeq < startStopSeq)
+            {
+                cost = Integer.MAX_VALUE;
+                return;
             }
 
-            query = "SELECT stop_times.stop_id, stop_times.stop_sequence, stop_times.arrival_time FROM stop_times WHERE stop_id = "
-                    + endId + " AND trip_id = " + tripId + ";";
-            try (
-                    PreparedStatement ps = con.prepareStatement(query);
-                    ResultSet rs = ps.executeQuery()) {
-                while (rs.next()) {
-                    int stopId = rs.getInt("stop_times.stop_id");
-                    endStopSeq = rs.getInt("stop_times.stop_sequence");
-                    if (endStopSeq < startStopSeq) {
-                        cost = Integer.MAX_VALUE;
-                        return;
-                    }
-                    Time arrivalTimeSql = rs.getTime("stop_times.arrival_time");
+            LocalTime arrivalTime = arrivalTimeSql.toLocalTime();
+            fixedTime = LocalTime.of(12, 0);
+            Duration duration = Duration.between(fixedTime, arrivalTime);
 
-                    LocalTime arrivalTime = arrivalTimeSql.toLocalTime();
+            cost = (int) duration.getSeconds() / 60 + (int) Math.ceil(((double) distanceToEndStop.get(endId) / 3600D) * 60D);
 
-                    LocalTime fixedTime = LocalTime.of(12, 0);
-
-                    Duration duration = Duration.between(fixedTime, arrivalTime);
-                    cost = (int) duration.getSeconds() / 60
-                            + (int) Math.ceil(((double) distanceToEndStop.get(stopId) / 3600D) * 60D);
-                    if (currBestTrip == null || currBestTrip.cost > cost) {
-                        currBestTrip = this;
-                        walkingTimeMinutes = (int) Math.ceil(((double) distanceToEndStop.get(stopId) / 3600D) * 60D);
-                    }
-                }
+            if (currBestTrip == null || currBestTrip.cost > cost)
+            {
+                currBestTrip = this;
+                walkingTimeMinutes = (int) Math.ceil(((double) distanceToEndStop.get(endId) / 3600D) * 60D);
             }
+        }
 
+    }
+
+    class BusInfo
+    {
+        HashMap<Integer, StopInfo> stopInfoHashMap;
+        String headsign;
+        String busNumber;
+
+        public BusInfo(String headsign, String busNumber)
+        {
+            this.headsign = headsign;
+            this.busNumber = busNumber;
+            stopInfoHashMap = new HashMap<>();
         }
     }
 
-    class Location {
+    class StopInfo
+    {
+        Time departureTimeSql;
+        Time arrivalTimeSql;
+        int stopSeq;
+
+        public StopInfo(Time departureTimeSql, Time arrivalTimeSql, int stopSeq)
+        {
+            this.departureTimeSql = departureTimeSql;
+            this.arrivalTimeSql = arrivalTimeSql;
+            this.stopSeq = stopSeq;
+        }
+    }
+
+    class Location
+    {
         double lat;
         double lon;
 
-        public Location(double lat, double lon) {
+        public Location(double lat, double lon)
+        {
             this.lat = lat;
             this.lon = lon;
         }

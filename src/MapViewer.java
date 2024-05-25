@@ -108,6 +108,7 @@ public class MapViewer {
 
         // draw the line between waypoints
         List<GeoPosition> newWaypoints = Arrays.asList(waypoint1, waypoint2);
+        if (roadTrack == null) roadTrack = new ArrayList<>();
         roadTrack.addAll(newWaypoints);
         RoadPainter roadPainter = new RoadPainter(roadTrack);
         CompoundPainter<JXMapViewer> painter = new CompoundPainter<>(waypointPainter, roadPainter);
@@ -168,8 +169,8 @@ public class MapViewer {
 
         exactPathDistance = res.second;
 
-        for (int i = 1; i < res.first.size() - 1; i++) {
-            boolean isFirstIndex = i == 1 ? true : false;
+        for (int i = 0; i < res.first.size() - 1; i++) {
+            boolean isFirstIndex = i == 0 ? true : false;
             boolean isLastIndex = i == res.first.size() - 2 ? true : false;
 
             MapViewer.drawPath(
