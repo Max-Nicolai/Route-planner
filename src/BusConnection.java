@@ -248,6 +248,7 @@ public class BusConnection
         currBestTrip.cost -= currBestTrip.walkingTimeMinutes;
         currBestTrip.cost += (int) Math.ceil((exactWalkingDistance / 5000D) * 60D);
 
+        MapViewer.clearWaypoints();
         displayPath(startWalk.first);
         getTripPathAndDisplay();
         displayPath(endWalk.first);
