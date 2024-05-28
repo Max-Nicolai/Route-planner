@@ -262,6 +262,8 @@ public class BusConnection
         System.out.println("Bus Headsign: " + busInfo.get(currBestTrip.tripId).headsign);
         System.out.println("Walking distance: " + (startWalk.second + endWalk.second));
 
+        MainWindow.departureTime = currBestTrip.departureTimeSql;
+        MainWindow.arrivalTime = currBestTrip.arrivalTimeSql;
         // if valid trip exists return true - Success code
         return true;
     }
