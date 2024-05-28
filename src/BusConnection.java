@@ -254,10 +254,9 @@ public class BusConnection
         currBestTrip.cost -= currBestTrip.walkingTimeMinutes;
         currBestTrip.cost += (int) Math.ceil((exactWalkingDistance / 5000D) * 60D);
 
-        displayPath(startWalk.first, true, false, true); // Walking path from start location to bus stop
+        displayPath(startWalk.first, true, false);
         getTripPathAndDisplay();
-        displayPath(endWalk.first, false, true, true); // Walking path from bus stop to end location
-
+        displayPath(endWalk.first, false, true);
 
         System.out.println("The trip takes: " + currBestTrip.cost + " min");
 
@@ -327,11 +326,14 @@ public class BusConnection
             }
         }
 
-        displayPath(pathCoordinates, true, true, false);
+        displayPath(pathCoordinates, true, true);
     }
 
-    void displayPath(ArrayList<Pair<Double, Double>> coords, boolean showStart, boolean showStop, boolean isWalkingPath) {
-        for (int i = 0; i < coords.size() - 1; i++) {
+
+    void displayPath(ArrayList<Pair<Double, Double>> coords, boolean showStart, boolean showStop)
+    {
+        for (int i = 0; i < coords.size() - 1; i++)
+        {
             boolean isFirstIndex = i == 0 ? true : false;
             boolean isLastIndex = i == coords.size() - 2 ? true : false;
             if (isFirstIndex) isFirstIndex = showStart;
@@ -341,7 +343,7 @@ public class BusConnection
                     coords.get(i).first,
                     coords.get(i).second,
                     coords.get(i + 1).first,
-                    coords.get(i + 1).second, isFirstIndex, isLastIndex, isWalkingPath);
+                    coords.get(i + 1).second, isFirstIndex, isLastIndex);
         }
     }
     public static String getTripDetails(Trip currBestTrip, HashMap<Integer, BusInfo> busInfo, Pair<ArrayList<Pair<Double, Double>>, Double> startWalk2, Pair<ArrayList<Pair<Double, Double>>, Double> endWalk2) {

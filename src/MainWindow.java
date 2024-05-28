@@ -319,15 +319,12 @@ public class MainWindow extends javax.swing.JFrame {
                                 tripFound = x.findBestTrip(searchLimit);
                         } catch (SQLException e1) {
                                 e1.printStackTrace();
-                                JOptionPane.showMessageDialog(null,
-                                                "Couldn't find a bus connection between provided coordinates",
-                                                "No bus connection", JOptionPane.WARNING_MESSAGE);
                         }
                         searchLimit *= 2;
                 }
-        }
 
-        private void submitButtonActionPerformed(java.awt.event.ActionEvent evt) {
+
+                private void submitButtonActionPerformed(java.awt.event.ActionEvent evt) {
                 String firstPostcode = firstPostcodeField.getText().replaceAll("\\s+", "").toUpperCase();
                 String secondPostcode = secondPostcodeField.getText().replaceAll("\\s+", "").toUpperCase();
 
