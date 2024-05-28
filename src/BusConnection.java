@@ -12,10 +12,10 @@ public class BusConnection
     // private static final String URL = "jdbc:mysql://localhost:3306/gtfs";
     private static final String URL = "jdbc:mysql://localhost:3306/GTFS";
     private static final String USER = "root";
-    private static final String PASSWORD = "root";
-    // private static final String PASSWORD = "your_new_password";
+    // private static final String PASSWORD = "root";
+    private static final String PASSWORD = "your_new_password";
 
-    Trip currBestTrip;
+    static Trip currBestTrip;
     Pair<Double, Double> startLocation;
     Pair<Double, Double> endLocation;
     ArrayList<Pair<Double, Double>> pathCoordinates = new ArrayList<>();
@@ -41,7 +41,7 @@ public class BusConnection
     HashMap<Integer, Integer> routeToEndStop = new HashMap<>();
     HashMap<Integer, Integer> routeToTrip = new HashMap<>();
     ArrayList<Trip> possibleTrips = new ArrayList<>();
-    HashMap<Integer, BusInfo> busInfo = new HashMap<>();
+    static HashMap<Integer, BusInfo> busInfo = new HashMap<>();
 
     public BusConnection(Pair<Double, Double> startCoordinates, Pair<Double, Double> endCoordinates)
             throws SQLException
@@ -206,8 +206,8 @@ public class BusConnection
 
     }
 
-    volatile Pair<ArrayList<Pair<Double, Double>>, Double> startWalk;
-    volatile Pair<ArrayList<Pair<Double, Double>>, Double> endWalk;
+    volatile static Pair<ArrayList<Pair<Double, Double>>, Double> startWalk;
+    volatile static Pair<ArrayList<Pair<Double, Double>>, Double> endWalk;
 
     boolean findBestTrip(int searchLimit) throws SQLException
     {
@@ -339,7 +339,17 @@ public class BusConnection
                     coords.get(i + 1).second, isFirstIndex, isLastIndex);
         }
     }
-
+    public static String getTripDetails(Trip currBestTrip, HashMap<Integer, BusInfo> busInfo, Pair<ArrayList<Pair<Double, Double>>, Double> startWalk2, Pair<ArrayList<Pair<Double, Double>>, Double> endWalk2) {
+        String detailsText = "<html>"
+            + "               Details:<br/>"
+            + "Bus Number: " + busInfo.get(currBestTrip.tripId).busNumber + "<br/><br/>"
+            + "Bus Headsign: " + busInfo.get(currBestTrip.tripId).headsign + "<br/><br/>"
+            + "Walking distance to the bus station: " + (Math.round(startWalk2.second)) + " meters"+"<br/><br/>"
+            + "The trip takes: " + currBestTrip.cost + " min<br/><br/>"
+            + "Walking distance after leaving the bus: " + (Math.round(startWalk2.second)) + " meters" 
+            + "</html>";
+        return detailsText;
+    }
     class Trip
     {
         int startId;
