@@ -1,6 +1,7 @@
 import java.sql.*;
 import java.time.Duration;
 import java.time.LocalTime;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -112,12 +113,18 @@ public class BusConnection
 
     void getRoutesFromStopId(int stopId, HashSet<Integer> routes, boolean isStart) throws SQLException
     {
+
+        LocalTime now = LocalTime.now();
+        DateTimeFormatter timeFormatter = DateTimeFormatter.ofPattern("HH:mm:ss");
+        String currentTime = now.format(timeFormatter);
+
         String query = "SELECT stop_times.stop_id, trips.trip_id, stop_times.stop_sequence, " +
                 "stop_times.arrival_time, stop_times.departure_time, trips.trip_headsign, routes.route_short_name FROM stop_times " +
                 "LEFT JOIN trips ON stop_times.trip_id = trips.trip_id " +
                 "LEFT JOIN routes ON routes.route_id = trips.route_id " +
                 "WHERE stop_id = " + stopId
-                + " AND stop_times.departure_time > time('12:00:00') AND stop_times.departure_time <= time('13:30:00') "
+                // + " AND stop_times.departure_time > time('12:00:00') AND stop_times.departure_time <= time('13:30:00') "
+                + " AND stop_times.departure_time > time('" + currentTime + "') "
                 +
                 "ORDER BY stop_times.departure_time ASC;";
 
@@ -248,9 +255,10 @@ public class BusConnection
         currBestTrip.cost -= currBestTrip.walkingTimeMinutes;
         currBestTrip.cost += (int) Math.ceil((exactWalkingDistance / 5000D) * 60D);
 
-        displayPath(startWalk.first, true, false);
+        displayPath(startWalk.first, true, false, true); // Walking path from start location to bus stop
         getTripPathAndDisplay();
-        displayPath(endWalk.first, false, true);
+        displayPath(endWalk.first, false, true, true); // Walking path from bus stop to end location
+
 
         System.out.println("The trip takes: " + currBestTrip.cost + " min");
 
@@ -320,13 +328,11 @@ public class BusConnection
             }
         }
 
-        displayPath(pathCoordinates, true, true);
+        displayPath(pathCoordinates, true, true, false);
     }
 
-    void displayPath(ArrayList<Pair<Double, Double>> coords, boolean showStart, boolean showStop)
-    {
-        for (int i = 0; i < coords.size() - 1; i++)
-        {
+    void displayPath(ArrayList<Pair<Double, Double>> coords, boolean showStart, boolean showStop, boolean isWalkingPath) {
+        for (int i = 0; i < coords.size() - 1; i++) {
             boolean isFirstIndex = i == 0 ? true : false;
             boolean isLastIndex = i == coords.size() - 2 ? true : false;
             if (isFirstIndex) isFirstIndex = showStart;
@@ -336,7 +342,7 @@ public class BusConnection
                     coords.get(i).first,
                     coords.get(i).second,
                     coords.get(i + 1).first,
-                    coords.get(i + 1).second, isFirstIndex, isLastIndex);
+                    coords.get(i + 1).second, isFirstIndex, isLastIndex, isWalkingPath);
         }
     }
     public static String getTripDetails(Trip currBestTrip, HashMap<Integer, BusInfo> busInfo, Pair<ArrayList<Pair<Double, Double>>, Double> startWalk2, Pair<ArrayList<Pair<Double, Double>>, Double> endWalk2) {
