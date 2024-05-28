@@ -99,8 +99,7 @@ public class MainWindow extends javax.swing.JFrame {
                 // firstPostcodeField.setText("");
 
                 mode_combo.setModel(new javax.swing.DefaultComboBoxModel<>(
-                                new String[] { "Exact path mode", "Bus mode (closest distance)",
-                                                "Bus mode (less time)" }));
+                                new String[] { "Exact path mode", "Bus mode (closest distance)" }));
                 mode_combo.addActionListener(new java.awt.event.ActionListener() {
                         public void actionPerformed(java.awt.event.ActionEvent evt) {
                                 mode_comboActionPerformed(evt);
@@ -320,15 +319,13 @@ public class MainWindow extends javax.swing.JFrame {
                 Pair<Double, Double> e = new Pair<>(coordinates1[0], coordinates1[1]);
                 // draw a line marking a path between two points
                 String selectedMode = (String) mode_combo.getSelectedItem();
+                MapViewer.clearWaypoints();
                 switch (selectedMode) {
                         case "Exact path mode":
                                 MapViewer.drawExactPath(coordinates0, coordinates1);
                                 break;
                         case "Bus mode (closest distance)":
                                 busMode(s, e);
-                                break;
-                        case "Bus mode (less time)":
-                                MapViewer.drawStraightPath();// need to change to the new one
                                 break;
                         default:
                                 break;
@@ -388,10 +385,6 @@ public class MainWindow extends javax.swing.JFrame {
                         case "Bus mode (closest distance)":
                                 // Perform action for bus mode (closest distance)
                                 System.out.println("Bus mode (closest distance) selected");
-                                break;
-                        case "Bus mode (less time)":
-                                // Perform action for bus mode (less time)
-                                System.out.println("Bus mode (less time) selected");
                                 break;
                         default:
                                 break;
