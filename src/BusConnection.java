@@ -347,7 +347,7 @@ public class BusConnection
                     coords.get(i + 1).second, isFirstIndex, isLastIndex);
         }
     }
-
+    
     public static String getTripDetails(Trip currBestTrip, HashMap<Integer, BusInfo> busInfo, Pair<ArrayList<Pair<Double, Double>>, Double> startWalk2, Pair<ArrayList<Pair<Double, Double>>, Double> endWalk2) {
         // Calculate the adjusted departure time by subtracting the walking time
         LocalTime departureTime = currBestTrip.departureTimeSql.toLocalTime();

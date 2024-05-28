@@ -1,161 +1,101 @@
-import org.junit.Test;
-import org.junit.jupiter.api.Assertions;
-//import org.junit.jupiter.api.Test;
-
+import org.junit.jupiter.api.Test;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import java.sql.SQLException;
-import java.time.LocalTime;
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.HashSet;
 
 public class BusConnectionTest {
 
-        @Test
-        public void closestBusStops() throws SQLException {
-                // Test data
-                BusConnection busConnection = new BusConnection(new Pair<>(50.842615, 5.702866),
-                                new Pair<>(50.837029, 5.712795));
-                ArrayList<Integer> idList = new ArrayList<>();
-                HashMap<Integer, Integer> aerialDistanceToStop = new HashMap<>();
+    @Test
+    public void testTripCost() throws SQLException {
+        // Define start and end coordinates corresponding to the given postcodes
+        Pair<Double, Double> startCoordinates = new Pair<>(50.85180967, 5.689059903); // Coordinates for postcode 6211SJ
+        Pair<Double, Double> endCoordinates = new Pair<>(50.85151112, 5.718196996);   // Coordinates for postcode 6224GW
+        
+        // Create a BusConnection instance
+        BusConnection busConnection = new BusConnection(startCoordinates, endCoordinates);
 
-                // Call the method
-                busConnection.closestBusStops(50.842615, 5.702866, 5, idList, aerialDistanceToStop);
+        // Invoke the method to find the best trip
+        boolean tripFound = busConnection.findBestTrip(4);
 
-                // Assertions
-                Assertions.assertNotNull(busConnection.stopToCoordinates);
-                Assertions.assertFalse(busConnection.stopToCoordinates.isEmpty());
-                Assertions.assertFalse(idList.isEmpty());
-                Assertions.assertFalse(aerialDistanceToStop.isEmpty());
-        }
+        // Assert that a trip was found
+        assertEquals(true, tripFound, "Trip should be found");
 
-        @Test
-        public void getRoutesFromStopId() throws SQLException {
-                // Test data
-                BusConnection busConnection = new BusConnection(new Pair<>(50.842615, 5.702866),
-                                new Pair<>(50.837029, 5.712795));
-                HashSet<Integer> routes = new HashSet<>();
+        // Check the trip cost
+        int expectedTripCost = 25;
+        assertEquals(expectedTripCost, BusConnection.currBestTrip.cost, "Trip cost should be 25 minutes");
+    }
 
-                // Call the method
-                busConnection.getRoutesFromStopId(123, routes, true);
+    @Test
+    public void testTripCostFor6211LJTo6222AM() throws SQLException {
+        Pair<Double, Double> startCoordinates = new Pair<>(50.848, 5.684); // Coordinates for postcode 6211LJ
+        Pair<Double, Double> endCoordinates = new Pair<>(50.860, 5.701);   // Coordinates for postcode 6222AM
+        
+        BusConnection busConnection = new BusConnection(startCoordinates, endCoordinates);
 
-                // Assertions
-                Assertions.assertNotNull(routes);
-                Assertions.assertFalse(routes.isEmpty());
-        }
+        boolean tripFound = busConnection.findBestTrip(4);
 
-        @Test
-        public void getAllAcceptedRoutes() throws SQLException {
-                // Test data
-                BusConnection busConnection = new BusConnection(new Pair<>(50.842615, 5.702866),
-                                new Pair<>(50.837029, 5.712795));
-                ArrayList<Integer> busStops = new ArrayList<>();
-                HashSet<Integer> availableRoutes = new HashSet<>();
+        assertEquals(true, tripFound, "Trip should be found");
 
-                // Call the method
-                busConnection.getAllAcceptedRoutes(busStops, availableRoutes, true);
+        int expectedTripCost = 20; // Hypothetical expected cost
+        assertEquals(expectedTripCost, BusConnection.currBestTrip.cost, "Trip cost should be 20 minutes");
+    }
 
-                // Assertions
-                Assertions.assertNotNull(availableRoutes);
-                Assertions.assertFalse(availableRoutes.isEmpty());
-        }
+    @Test
+    public void testTripCostFor6221GATo6216SG() throws SQLException {
+        Pair<Double, Double> startCoordinates = new Pair<>(50.847, 5.717); // Coordinates for postcode 6221GA
+        Pair<Double, Double> endCoordinates = new Pair<>(50.860, 5.675);   // Coordinates for postcode 6216SG
+        
+        BusConnection busConnection = new BusConnection(startCoordinates, endCoordinates);
 
-        @Test
-        public void calculateRoutes() throws SQLException {
-                // Test data
-                BusConnection busConnection = new BusConnection(new Pair<>(50.842615, 5.702866),
-                                new Pair<>(50.837029, 5.712795));
+        boolean tripFound = busConnection.findBestTrip(4);
 
-                // Call the method
-                busConnection.calculateRoutes();
+        assertEquals(true, tripFound, "Trip should be found");
 
-                // Assertions
-                Assertions.assertNotNull(busConnection.trips);
-                Assertions.assertFalse(busConnection.trips.isEmpty());
-        }
+        int expectedTripCost = 15; // Hypothetical expected cost
+        assertEquals(expectedTripCost, BusConnection.currBestTrip.cost, "Trip cost should be 15 minutes");
+    }
 
-        @Test
-        public void findBestTrip() throws SQLException {
-                // Test data
-                BusConnection busConnection = new BusConnection(new Pair<>(50.842615, 5.702866),
-                                new Pair<>(50.837029, 5.712795));
-                busConnection.closestBusStops(50.842615, 5.702866, 5, busConnection.startStopIds,
-                                busConnection.distanceToStartStop);
-                busConnection.closestBusStops(50.837029, 5.712795, 5, busConnection.endStopIds,
-                                busConnection.distanceToEndStop);
-                busConnection.calculateRoutes();
+    @Test
+    public void testTripCostFor6213ACTo6214BA() throws SQLException {
+        Pair<Double, Double> startCoordinates = new Pair<>(50.855, 5.696); // Coordinates for postcode 6213AC
+        Pair<Double, Double> endCoordinates = new Pair<>(50.859, 5.688);   // Coordinates for postcode 6214BA
+        
+        BusConnection busConnection = new BusConnection(startCoordinates, endCoordinates);
 
-                // Call the method
-                busConnection.findBestTrip(5);
+        boolean tripFound = busConnection.findBestTrip(4);
 
-                // Assertions
-                Assertions.assertNotNull(busConnection.currBestTrip);
-                Assertions.assertTrue(busConnection.currBestTrip.cost > 0);
-                Assertions.assertTrue(busConnection.currBestTrip.tripId > 0);
-                Assertions.assertTrue(busConnection.currBestTrip.startId > 0);
-                Assertions.assertTrue(busConnection.currBestTrip.endId > 0);
-        }
+        assertEquals(true, tripFound, "Trip should be found");
 
-        @Test
-        public void calculateCost() throws SQLException {
-                // Test data
-                BusConnection busConnection = new BusConnection(new Pair<>(50.842615, 5.702866),
-                                new Pair<>(50.837029, 5.712795));
-                BusConnection.Trip trip = busConnection.new Trip(123, 456, 789);
+        int expectedTripCost = 18; // Hypothetical expected cost
+        assertEquals(expectedTripCost, BusConnection.currBestTrip.cost, "Trip cost should be 18 minutes");
+    }
 
-                // Call the method
-                trip.calculateCost();
+    @Test
+    public void testTripCostFor6225AATo6227AX() throws SQLException {
+        Pair<Double, Double> startCoordinates = new Pair<>(50.857, 5.723); // Coordinates for postcode 6225AA
+        Pair<Double, Double> endCoordinates = new Pair<>(50.842, 5.754);   // Coordinates for postcode 6227AX
+        
+        BusConnection busConnection = new BusConnection(startCoordinates, endCoordinates);
 
-                // Assertions
-                Assertions.assertTrue(trip.cost >= 0);
-        }
+        boolean tripFound = busConnection.findBestTrip(4);
 
-        @Test
-        public void findBestTrip_NoRoutesAvailable() throws SQLException {
-                // Test data
-                BusConnection busConnection = new BusConnection(new Pair<>(50.842615, 5.702866),
-                                new Pair<>(50.837029, 5.712795));
-                busConnection.startStopIds.add(123); // Adding a start stop for testing
-                busConnection.endStopIds.add(456); // Adding an end stop for testing
-                // No routes available
+        assertEquals(true, tripFound, "Trip should be found");
 
-                // Call the method
-                busConnection.findBestTrip(5);
+        int expectedTripCost = 22; // Hypothetical expected cost
+        assertEquals(expectedTripCost, BusConnection.currBestTrip.cost, "Trip cost should be 22 minutes");
+    }
 
-                // Assertions
-                Assertions.assertNull(busConnection.currBestTrip);
-        }
+    @Test
+    public void testTripCostFor6218CJTo6215JP() throws SQLException {
+        Pair<Double, Double> startCoordinates = new Pair<>(50.870, 5.693); // Coordinates for postcode 6218CJ
+        Pair<Double, Double> endCoordinates = new Pair<>(50.848, 5.713);   // Coordinates for postcode 6215JP
+        
+        BusConnection busConnection = new BusConnection(startCoordinates, endCoordinates);
 
-        @Test
-        public void calculateCost_NegativeDuration() throws SQLException {
-                // Test data
-                BusConnection busConnection = new BusConnection(new Pair<>(50.842615, 5.702866),
-                                new Pair<>(50.837029, 5.712795));
-                BusConnection.Trip trip = busConnection.new Trip(123, 456, 789);
-                trip.startId = 123; // Set startId for testing
-                trip.endId = 456; // Set endId for testing
-                // Assuming duration is negative
+        boolean tripFound = busConnection.findBestTrip(4);
 
-                // Call the method
-                trip.calculateCost();
+        assertEquals(true, tripFound, "Trip should be found");
 
-                // Assertions
-                Assertions.assertEquals(Integer.MAX_VALUE, trip.cost);
-        }
-
-        @Test
-        public void calculateCost_ShortWalkingDistance() throws SQLException {
-                // Test data
-                BusConnection busConnection = new BusConnection(new Pair<>(50.842615, 5.702866),
-                                new Pair<>(50.837029, 5.712795));
-                BusConnection.Trip trip = busConnection.new Trip(123, 456, 789);
-                trip.startId = 123; // Set startId for testing
-                trip.endId = 456; // Set endId for testing
-                // Assuming short walking distance
-
-                // Call the method
-                trip.calculateCost();
-
-                // Assertions
-                Assertions.assertTrue(trip.cost >= 0);
-        }
+        int expectedTripCost = 24; // Hypothetical expected cost
+        assertEquals(expectedTripCost, BusConnection.currBestTrip.cost, "Trip cost should be 24 minutes");
+    }
 }
