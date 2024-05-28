@@ -36,7 +36,7 @@ public class BusConnectionTest {
         assertEquals(true, tripFound, "Trip should be found");
 
         int expectedTripCost = 38; // Hypothetical expected cost
-        assertEquals(expectedTripCost, BusConnection.currBestTrip.cost, "Trip cost should be 20 minutes");
+        assertEquals(expectedTripCost, BusConnection.currBestTrip.cost, "Trip cost should be 38 minutes");
     }
 
     @Test
@@ -51,7 +51,7 @@ public class BusConnectionTest {
         assertEquals(true, tripFound, "Trip should be found");
 
         int expectedTripCost = 31; // Hypothetical expected cost
-        assertEquals(expectedTripCost, BusConnection.currBestTrip.cost, "Trip cost should be 15 minutes");
+        assertEquals(expectedTripCost, BusConnection.currBestTrip.cost, "Trip cost should be 31 minutes");
     }
 
     @Test
@@ -66,7 +66,7 @@ public class BusConnectionTest {
         assertEquals(true, tripFound, "Trip should be found");
 
         int expectedTripCost = 5; // Hypothetical expected cost
-        assertEquals(expectedTripCost, BusConnection.currBestTrip.cost, "Trip cost should be 18 minutes");
+        assertEquals(expectedTripCost, BusConnection.currBestTrip.cost, "Trip cost should be 5 minutes");
     }
 
     @Test
@@ -81,7 +81,7 @@ public class BusConnectionTest {
         assertEquals(true, tripFound, "Trip should be found");
 
         int expectedTripCost = 32; // Hypothetical expected cost
-        assertEquals(expectedTripCost, BusConnection.currBestTrip.cost, "Trip cost should be 22 minutes");
+        assertEquals(expectedTripCost, BusConnection.currBestTrip.cost, "Trip cost should be 32 minutes");
     }
 
     @Test
@@ -96,6 +96,6 @@ public class BusConnectionTest {
         assertEquals(true, tripFound, "Trip should be found");
 
         int expectedTripCost = 35; // Hypothetical expected cost
-        assertEquals(expectedTripCost, BusConnection.currBestTrip.cost, "Trip cost should be 24 minutes");
+        assertEquals(expectedTripCost, BusConnection.currBestTrip.cost, "Trip cost should be 35 minutes");
     }
 }
