@@ -13,8 +13,8 @@ public class BusConnection
     // private static final String URL = "jdbc:mysql://localhost:3306/gtfs";
     private static final String URL = "jdbc:mysql://localhost:3306/GTFS";
     private static final String USER = "root";
-    // private static final String PASSWORD = "root";
-    private static final String PASSWORD = "your_new_password";
+    private static final String PASSWORD = "root";
+    //private static final String PASSWORD = "your_new_password";
 
     static Trip currBestTrip;
     Pair<Double, Double> startLocation;
@@ -122,10 +122,9 @@ public class BusConnection
                 "stop_times.arrival_time, stop_times.departure_time, trips.trip_headsign, routes.route_short_name FROM stop_times " +
                 "LEFT JOIN trips ON stop_times.trip_id = trips.trip_id " +
                 "LEFT JOIN routes ON routes.route_id = trips.route_id " +
-                "WHERE stop_id = " + stopId
-                // + " AND stop_times.departure_time > time('12:00:00') AND stop_times.departure_time <= time('13:30:00') "
-                + " AND stop_times.departure_time > time('" + currentTime + "') "
-                +
+                "WHERE stop_id = " + stopId +
+                " AND stop_times.departure_time > time('12:00:00') AND stop_times.departure_time <= time('13:30:00') " +
+                //" AND stop_times.departure_time > time('" + currentTime + "') " +
                 "ORDER BY stop_times.departure_time ASC;";
 
         DriverManager.registerDriver(new com.mysql.cj.jdbc.Driver());
