@@ -248,9 +248,9 @@ public class BusConnection
         currBestTrip.cost -= currBestTrip.walkingTimeMinutes;
         currBestTrip.cost += (int) Math.ceil((exactWalkingDistance / 5000D) * 60D);
 
-        displayPath(startWalk.first);
+        displayPath(startWalk.first, true, false);
         getTripPathAndDisplay();
-        displayPath(endWalk.first);
+        displayPath(endWalk.first, false, true);
 
         System.out.println("The trip takes: " + currBestTrip.cost + " min");
 
@@ -318,15 +318,17 @@ public class BusConnection
             }
         }
 
-        displayPath(pathCoordinates);
+        displayPath(pathCoordinates, true, true);
     }
 
-    void displayPath(ArrayList<Pair<Double, Double>> coords)
+    void displayPath(ArrayList<Pair<Double, Double>> coords, boolean showStart, boolean showStop)
     {
         for (int i = 0; i < coords.size() - 1; i++)
         {
             boolean isFirstIndex = i == 0 ? true : false;
             boolean isLastIndex = i == coords.size() - 2 ? true : false;
+            if (isFirstIndex) isFirstIndex = showStart;
+            if (isLastIndex) isLastIndex = showStop;
 
             MapViewer.drawPath(
                     coords.get(i).first,

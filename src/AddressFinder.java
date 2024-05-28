@@ -70,7 +70,7 @@ public class AddressFinder {
         System.out.println("Using API to fetch coordinates for postcode: " + postcode);
 
         // URL and JSON payload
-        String url = "https://computerscience.dacs.unimaas.nl/get_coordinates";
+        String url = "http://project12.ashish.nl/get_coordinates";
         String jsonInputString = "{\"postcode\":" + "\"" + postcode + "\"}";
 
         URL urlObj = new URL(url);
