@@ -1,6 +1,7 @@
 import java.sql.*;
 import java.time.Duration;
 import java.time.LocalTime;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -112,12 +113,18 @@ public class BusConnection
 
     void getRoutesFromStopId(int stopId, HashSet<Integer> routes, boolean isStart) throws SQLException
     {
+
+        LocalTime now = LocalTime.now();
+        DateTimeFormatter timeFormatter = DateTimeFormatter.ofPattern("HH:mm:ss");
+        String currentTime = now.format(timeFormatter);
+
         String query = "SELECT stop_times.stop_id, trips.trip_id, stop_times.stop_sequence, " +
                 "stop_times.arrival_time, stop_times.departure_time, trips.trip_headsign, routes.route_short_name FROM stop_times " +
                 "LEFT JOIN trips ON stop_times.trip_id = trips.trip_id " +
                 "LEFT JOIN routes ON routes.route_id = trips.route_id " +
                 "WHERE stop_id = " + stopId
-                + " AND stop_times.departure_time > time('12:00:00') AND stop_times.departure_time <= time('13:30:00') "
+                // + " AND stop_times.departure_time > time('12:00:00') AND stop_times.departure_time <= time('13:30:00') "
+                + " AND stop_times.departure_time > time('" + currentTime + "') "
                 +
                 "ORDER BY stop_times.departure_time ASC;";
 
