@@ -46,6 +46,7 @@ public class MainWindow extends javax.swing.JFrame {
                 jTextField1 = new javax.swing.JTextField();
                 jPanel1 = new javax.swing.JPanel();
                 jPanel2 = new javax.swing.JPanel();
+                DetailsLabel = new javax.swing.JLabel();
                 secondPostcodeField = new javax.swing.JTextField();
                 endingPositionLabel = new javax.swing.JLabel();
                 startingPositionLabel = new javax.swing.JLabel();
@@ -57,22 +58,36 @@ public class MainWindow extends javax.swing.JFrame {
                 mapContainerPanel = new javax.swing.JPanel();
 
                 jTextField1.setText("jTextField1");
-
                 setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
 
                 jPanel1.setBackground(new java.awt.Color(10, 10, 10));
                 jPanel1.setBorder(javax.swing.BorderFactory.createBevelBorder(javax.swing.border.BevelBorder.RAISED));
                 jPanel1.setForeground(new java.awt.Color(242, 242, 242));
-
+        
+                DetailsLabel.setBackground(new java.awt.Color(10, 10, 10));
+                DetailsLabel.setFont(new java.awt.Font("Segoe UI", 1, 24)); // NOI18N
+                DetailsLabel.setForeground(new java.awt.Color(242, 242, 242));
+                DetailsLabel.setText("               Details:");
+                DetailsLabel.setVerticalAlignment(javax.swing.SwingConstants.TOP);
+                DetailsLabel.setAutoscrolls(true);
+                DetailsLabel.setHorizontalTextPosition(javax.swing.SwingConstants.LEFT);
+        
                 javax.swing.GroupLayout jPanel1Layout = new javax.swing.GroupLayout(jPanel1);
                 jPanel1.setLayout(jPanel1Layout);
                 jPanel1Layout.setHorizontalGroup(
-                                jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                                                .addGap(0, 193, Short.MAX_VALUE));
+                    jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addGroup(jPanel1Layout.createSequentialGroup()
+                        .addContainerGap()
+                        .addComponent(DetailsLabel, javax.swing.GroupLayout.DEFAULT_SIZE, 282, Short.MAX_VALUE)
+                        .addContainerGap())
+                );
                 jPanel1Layout.setVerticalGroup(
-                                jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                                                .addGap(0, 0, Short.MAX_VALUE));
-
+                    jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, jPanel1Layout.createSequentialGroup()
+                        .addContainerGap()
+                        .addComponent(DetailsLabel, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                        .addContainerGap())
+                );
                 jPanel2.setBackground(new java.awt.Color(10, 10, 10));
                 jPanel2.setBorder(javax.swing.BorderFactory.createBevelBorder(javax.swing.border.BevelBorder.RAISED));
                 jPanel2.setForeground(new java.awt.Color(242, 242, 242));
@@ -363,6 +378,8 @@ public class MainWindow extends javax.swing.JFrame {
                                         " <br>Arrival time: " + arrivalTime.toString() +
                                         " </html>";
                         informationLabel.setText(labelText);
+                        DetailsLabel.setText(BusConnection.getTripDetails(BusConnection.currBestTrip, BusConnection.busInfo, BusConnection.startWalk, BusConnection.endWalk));
+                        // Assuming currBestTrip, busInfo, startWalk, and endWalk are already defined and populated objects
                 } else {
                         String labelText = "<html>Distance: " + formattedDistance +
                                         " km<br>Minutes to Bike: " + (int) minsToBike +
@@ -370,6 +387,7 @@ public class MainWindow extends javax.swing.JFrame {
                                         " mins</html>";
                         informationLabel.setText(labelText);
                 }
+                
 
                 System.out.println(distance);
                 System.out.println(minsToWalk);
@@ -446,6 +464,7 @@ public class MainWindow extends javax.swing.JFrame {
         }
 
         // Variables declaration - do not modify
+        private javax.swing.JLabel DetailsLabel;
         private javax.swing.JLabel endingPositionLabel;
         private javax.swing.JTextField firstPostcodeField;
         private javax.swing.JLabel informationLabel;
