@@ -340,29 +340,38 @@ public class BusConnection
             if (isLastIndex) isLastIndex = showStop;
 
             MapViewer.drawPath(
+                
                     coords.get(i).first,
                     coords.get(i).second,
                     coords.get(i + 1).first,
                     coords.get(i + 1).second, isFirstIndex, isLastIndex);
         }
     }
+
     public static String getTripDetails(Trip currBestTrip, HashMap<Integer, BusInfo> busInfo, Pair<ArrayList<Pair<Double, Double>>, Double> startWalk2, Pair<ArrayList<Pair<Double, Double>>, Double> endWalk2) {
+        // Calculate the adjusted departure time by subtracting the walking time
         LocalTime departureTime = currBestTrip.departureTimeSql.toLocalTime();
-        LocalTime arrivalTime = departureTime.plusMinutes(currBestTrip.cost);
+        int walkingTimeToBus = (int) Math.ceil(startWalk2.second / 80.0); // Assuming an average walking speed of 80 meters per minute
+        LocalTime adjustedDepartureTime = departureTime.minusMinutes(walkingTimeToBus);
+    
+        // Calculate the arrival time by adding the trip cost to the adjusted departure time
+        LocalTime arrivalTime = adjustedDepartureTime.plusMinutes(currBestTrip.cost);
     
         // Format the arrival time
         DateTimeFormatter timeFormatter = DateTimeFormatter.ofPattern("HH:mm:ss");
         String formattedArrivalTime = arrivalTime.format(timeFormatter);
+    
         String detailsText = "<html>"
-            + "               Details:<br/>"
+            + "Details:<br/>"
+            + "Deperture time: " + adjustedDepartureTime + "<br/><br/>"
             + "Bus Number: " + busInfo.get(currBestTrip.tripId).busNumber + "<br/><br/>"
             + "Bus Headsign: " + busInfo.get(currBestTrip.tripId).headsign + "<br/><br/>"
-            + "Walking distance to the bus station: " + (Math.round(startWalk2.second)) + " meters"+"<br/><br/>"
+            + "Walking distance to the bus station: " + Math.round(startWalk2.second) + " meters<br/><br/>"
             + "The trip takes: " + currBestTrip.cost + " min<br/><br/>"
-            + "Walking distance after leaving the bus: " + (Math.round(endWalk2.second)) + " meters <br/><br/>"+
-             "Arrival time: " + formattedArrivalTime
-            
+            + "Walking distance after leaving the bus: " + Math.round(endWalk2.second) + " meters<br/><br/>"
+            + "Arrival time: " + formattedArrivalTime
             + "</html>";
+    
         return detailsText;
     }
     class Trip

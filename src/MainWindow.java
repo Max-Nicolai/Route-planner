@@ -322,7 +322,8 @@ public class MainWindow extends javax.swing.JFrame {
                         }
                         searchLimit *= 2;
                 }
-
+                
+        }
 
                 private void submitButtonActionPerformed(java.awt.event.ActionEvent evt) {
                 String firstPostcode = firstPostcodeField.getText().replaceAll("\\s+", "").toUpperCase();
