@@ -7,6 +7,7 @@ import java.awt.*;
 import java.awt.BorderLayout;
 import java.util.ArrayList;
 
+import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 
 import java.awt.EventQueue;
@@ -304,6 +305,9 @@ public class MainWindow extends javax.swing.JFrame {
                                 tripFound = x.findBestTrip(searchLimit);
                         } catch (SQLException e1) {
                                 e1.printStackTrace();
+                                JOptionPane.showMessageDialog(null,
+                                                "Couldn't find a bus connection between provided coordinates",
+                                                "No bus connection", JOptionPane.WARNING_MESSAGE);
                         }
                         searchLimit *= 2;
                 }
