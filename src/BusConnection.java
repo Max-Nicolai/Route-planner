@@ -13,8 +13,8 @@ public class BusConnection
     // private static final String URL = "jdbc:mysql://localhost:3306/gtfs";
     private static final String URL = "jdbc:mysql://localhost:3306/GTFS";
     private static final String USER = "root";
-    private static final String PASSWORD = "root";
-    //private static final String PASSWORD = "your_new_password";
+    // private static final String PASSWORD = "root";
+    private static final String PASSWORD = "your_new_password";
 
     static Trip currBestTrip;
     Pair<Double, Double> startLocation;
@@ -345,13 +345,21 @@ public class BusConnection
         }
     }
     public static String getTripDetails(Trip currBestTrip, HashMap<Integer, BusInfo> busInfo, Pair<ArrayList<Pair<Double, Double>>, Double> startWalk2, Pair<ArrayList<Pair<Double, Double>>, Double> endWalk2) {
+        LocalTime departureTime = currBestTrip.departureTimeSql.toLocalTime();
+        LocalTime arrivalTime = departureTime.plusMinutes(currBestTrip.cost);
+    
+        // Format the arrival time
+        DateTimeFormatter timeFormatter = DateTimeFormatter.ofPattern("HH:mm:ss");
+        String formattedArrivalTime = arrivalTime.format(timeFormatter);
         String detailsText = "<html>"
             + "               Details:<br/>"
             + "Bus Number: " + busInfo.get(currBestTrip.tripId).busNumber + "<br/><br/>"
             + "Bus Headsign: " + busInfo.get(currBestTrip.tripId).headsign + "<br/><br/>"
             + "Walking distance to the bus station: " + (Math.round(startWalk2.second)) + " meters"+"<br/><br/>"
             + "The trip takes: " + currBestTrip.cost + " min<br/><br/>"
-            + "Walking distance after leaving the bus: " + (Math.round(startWalk2.second)) + " meters" 
+            + "Walking distance after leaving the bus: " + (Math.round(endWalk2.second)) + " meters <br/><br/>"+
+             "Arrival time: " + formattedArrivalTime
+            
             + "</html>";
         return detailsText;
     }

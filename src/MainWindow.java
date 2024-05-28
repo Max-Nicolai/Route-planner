@@ -377,8 +377,8 @@ public class MainWindow extends javax.swing.JFrame {
                                         " mins</html>";
                         informationLabel.setText(labelText);
                 } else if (selectedMode.equals("Bus mode (closest distance)")) {
-                        String labelText = "<html>Departure time: " + departureTime.toString() +
-                                        " <br>Arrival time: " + arrivalTime.toString() +
+                        String labelText = "<html>Bus Departure time: " + departureTime.toString() +
+                                        " <br>Bus arrival time: " + arrivalTime.toString() +
                                         " </html>";
                         informationLabel.setText(labelText);
                         DetailsLabel.setText(BusConnection.getTripDetails(BusConnection.currBestTrip, BusConnection.busInfo, BusConnection.startWalk, BusConnection.endWalk));
