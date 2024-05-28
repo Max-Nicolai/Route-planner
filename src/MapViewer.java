@@ -58,7 +58,7 @@ public class MapViewer {
     public static class RoadPainter implements Painter<JXMapViewer> {
         private List<GeoPosition> track;
 
-        public RoadPainter(List<GeoPosition> track, boolean isWalkingPath) {
+        public RoadPainter(List<GeoPosition> track) {
             this.track = track;
         }
 
@@ -92,25 +92,25 @@ public class MapViewer {
     }
 
     public static void drawPath(double lat1, double lon1, double lat2, double lon2, boolean isFirstIndex,
-                                boolean isLastIndex, boolean isWalkingPath) {
+                                boolean isLastIndex) {
 
         GeoPosition waypoint1 = new GeoPosition(lat1, lon1);
         GeoPosition waypoint2 = new GeoPosition(lat2, lon2);
         if (isFirstIndex) {
-            waypoints.add(new CustomWaypoint(waypoint1, isWalkingPath ? Color.RED : Color.BLUE));
+            waypoints.add(new DefaultWaypoint(waypoint1));
         }
         if (isLastIndex) {
-            waypoints.add(new CustomWaypoint(waypoint2, isWalkingPath ? Color.RED : Color.BLUE));
+            waypoints.add(new DefaultWaypoint(waypoint2));
         }
 
-        WaypointPainter<Waypoint> waypointPainter = new CustomWaypointPainter();
+        WaypointPainter<Waypoint> waypointPainter = new WaypointPainter<>();
         waypointPainter.setWaypoints(waypoints);
 
         // draw the line between waypoints
         List<GeoPosition> newWaypoints = Arrays.asList(waypoint1, waypoint2);
         if (roadTrack == null) roadTrack = new ArrayList<>();
         roadTrack.addAll(newWaypoints);
-        RoadPainter roadPainter = new RoadPainter(roadTrack, isWalkingPath);
+        RoadPainter roadPainter = new RoadPainter(roadTrack);
         CompoundPainter<JXMapViewer> painter = new CompoundPainter<>(waypointPainter, roadPainter);
         mapViewer.setOverlayPainter(painter);
 
@@ -124,25 +124,25 @@ public class MapViewer {
 
 
     public static void drawPath(float lat1, float lon1, float lat2, float lon2, boolean isFirstIndex,
-            boolean isLastIndex, boolean isWalkingPath) {
+            boolean isLastIndex) {
 
         GeoPosition waypoint1 = new GeoPosition(lat1, lon1);
         GeoPosition waypoint2 = new GeoPosition(lat2, lon2);
         if (isFirstIndex) {
-            waypoints.add(new CustomWaypoint(waypoint1, isWalkingPath ? Color.RED : Color.BLUE));
+            waypoints.add(new DefaultWaypoint(waypoint1));
         }
         if (isLastIndex) {
-            waypoints.add(new CustomWaypoint(waypoint2, isWalkingPath ? Color.RED : Color.BLUE));
+            waypoints.add(new DefaultWaypoint(waypoint2));
         }
 
-        WaypointPainter<Waypoint> waypointPainter = new CustomWaypointPainter();
+        WaypointPainter<Waypoint> waypointPainter = new WaypointPainter<>();
         waypointPainter.setWaypoints(waypoints);
 
         // draw the line between waypoints
         List<GeoPosition> newWaypoints = Arrays.asList(waypoint1, waypoint2);
         if (roadTrack == null) roadTrack = new ArrayList<>();
         roadTrack.addAll(newWaypoints);
-        RoadPainter roadPainter = new RoadPainter(roadTrack, isWalkingPath);
+        RoadPainter roadPainter = new RoadPainter(roadTrack);
         CompoundPainter<JXMapViewer> painter = new CompoundPainter<>(waypointPainter, roadPainter);
         mapViewer.setOverlayPainter(painter);
 
@@ -160,7 +160,7 @@ public class MapViewer {
         MapViewer.drawPath(DistanceCalculator.getlat1(),
                 DistanceCalculator.getlon1(),
                 DistanceCalculator.getlat2(),
-                DistanceCalculator.getlon2(), true, true, false); // not a walking path
+                DistanceCalculator.getlon2(), true, true); // not a walking path
     }
 
 
@@ -181,7 +181,7 @@ public class MapViewer {
                     res.first.get(i).first,
                     res.first.get(i).second,
                     res.first.get(i + 1).first,
-                    res.first.get(i + 1).second, isFirstIndex, isLastIndex, isWalkingPath);
+                    res.first.get(i + 1).second, isFirstIndex, isLastIndex);
         }
     }
 
