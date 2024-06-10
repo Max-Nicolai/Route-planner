@@ -1,4 +1,8 @@
 *.class
 .DS_Store
 .env
-lib/*
+lib
+.idea
+.vscode
+out
+resources
