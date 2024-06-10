@@ -55,25 +55,63 @@ public class MapViewer {
         return mapPanel;
     }
 
+    // public static class RoadPainter implements Painter<JXMapViewer> {
+    //     private List<GeoPosition> track;
+
+    //     public RoadPainter(List<GeoPosition> track) {
+    //         this.track = track;
+    //     }
+
+    //     @Override
+    //     public void paint(Graphics2D g, JXMapViewer map, int w, int h) {
+    //         g = (Graphics2D) g.create();
+    //         Rectangle rect = map.getViewportBounds();
+    //         g.translate(-rect.x, -rect.y);
+    //         g.setColor(Color.RED);
+    //         g.setStroke(new BasicStroke(2));
+    //         drawTrack(g, map);
+    //         g.dispose();
+    //     }
+
+    //     // draws the line between two
+    //     private void drawTrack(Graphics2D g, JXMapViewer map) {
+    //         int lastX = 0;
+    //         int lastY = 0;
+    //         boolean first = true;
+    //         for (GeoPosition gp : track) {
+    //             Point2D pt = map.getTileFactory().geoToPixel(gp, map.getZoom());
+    //             if (!first) {
+    //                 g.drawLine(lastX, lastY, (int) pt.getX(), (int) pt.getY());
+    //             } else {
+    //                 first = false;
+    //             }
+    //             lastX = (int) pt.getX();
+    //             lastY = (int) pt.getY();
+    //         }
+    //     }
+    // }
+
     public static class RoadPainter implements Painter<JXMapViewer> {
         private List<GeoPosition> track;
-
-        public RoadPainter(List<GeoPosition> track) {
+        private Color color;
+    
+        public RoadPainter(List<GeoPosition> track, Color color) {
             this.track = track;
+            this.color = color;
         }
-
+    
         @Override
         public void paint(Graphics2D g, JXMapViewer map, int w, int h) {
             g = (Graphics2D) g.create();
             Rectangle rect = map.getViewportBounds();
             g.translate(-rect.x, -rect.y);
-            g.setColor(Color.RED);
+            g.setColor(color);
             g.setStroke(new BasicStroke(2));
             drawTrack(g, map);
             g.dispose();
         }
-
-        // draws the line between two
+    
+        // Draws the line between waypoints
         private void drawTrack(Graphics2D g, JXMapViewer map) {
             int lastX = 0;
             int lastY = 0;
@@ -92,7 +130,7 @@ public class MapViewer {
     }
 
     public static void drawPath(double lat1, double lon1, double lat2, double lon2, boolean isFirstIndex,
-                                boolean isLastIndex) {
+                                boolean isLastIndex, boolean isWalkingPath) {
 
         GeoPosition waypoint1 = new GeoPosition(lat1, lon1);
         GeoPosition waypoint2 = new GeoPosition(lat2, lon2);
@@ -110,7 +148,12 @@ public class MapViewer {
         List<GeoPosition> newWaypoints = Arrays.asList(waypoint1, waypoint2);
         if (roadTrack == null) roadTrack = new ArrayList<>();
         roadTrack.addAll(newWaypoints);
-        RoadPainter roadPainter = new RoadPainter(roadTrack);
+
+        RoadPainter roadPainter = new RoadPainter(roadTrack, Color.RED);
+        if(isWalkingPath){
+            roadPainter = new RoadPainter(roadTrack, Color.BLUE);
+        } 
+
         CompoundPainter<JXMapViewer> painter = new CompoundPainter<>(waypointPainter, roadPainter);
         mapViewer.setOverlayPainter(painter);
 
@@ -124,7 +167,7 @@ public class MapViewer {
 
 
     public static void drawPath(float lat1, float lon1, float lat2, float lon2, boolean isFirstIndex,
-            boolean isLastIndex) {
+            boolean isLastIndex, boolean isWalkingPath) {
 
         GeoPosition waypoint1 = new GeoPosition(lat1, lon1);
         GeoPosition waypoint2 = new GeoPosition(lat2, lon2);
@@ -142,9 +185,16 @@ public class MapViewer {
         List<GeoPosition> newWaypoints = Arrays.asList(waypoint1, waypoint2);
         if (roadTrack == null) roadTrack = new ArrayList<>();
         roadTrack.addAll(newWaypoints);
-        RoadPainter roadPainter = new RoadPainter(roadTrack);
-        CompoundPainter<JXMapViewer> painter = new CompoundPainter<>(waypointPainter, roadPainter);
-        mapViewer.setOverlayPainter(painter);
+        
+        RoadPainter roadPainter = new RoadPainter(roadTrack, Color.RED);
+
+        if(isWalkingPath){
+            roadPainter = new RoadPainter(roadTrack, Color.BLUE);
+        } 
+
+        // RoadPainter roadPainter = new RoadPainter(roadTrack, Color.BLUE);
+        // CompoundPainter<JXMapViewer> painter = new CompoundPainter<>(waypointPainter, roadPainter);
+        // mapViewer.setOverlayPainter(painter);
 
         // Center the map to be in between the two points
         double middleLat = (lat1 + lat2) / 2;
@@ -160,7 +210,7 @@ public class MapViewer {
         MapViewer.drawPath(DistanceCalculator.getlat1(),
                 DistanceCalculator.getlon1(),
                 DistanceCalculator.getlat2(),
-                DistanceCalculator.getlon2(), true, true); // not a walking path
+                DistanceCalculator.getlon2(), true, true, false); // not a walking path
     }
 
 
@@ -181,7 +231,7 @@ public class MapViewer {
                     res.first.get(i).first,
                     res.first.get(i).second,
                     res.first.get(i + 1).first,
-                    res.first.get(i + 1).second, isFirstIndex, isLastIndex);
+                    res.first.get(i + 1).second, isFirstIndex, isLastIndex, false);
         }
     }
 
