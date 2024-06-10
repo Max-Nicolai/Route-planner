@@ -91,7 +91,7 @@ public class MapViewer {
     }
 
     public static void drawPath(double lat1, double lon1, double lat2, double lon2, boolean isFirstIndex,
-                                boolean isLastIndex, boolean isWalkingPath) {
+                                boolean isLastIndex, int color) {
 
         GeoPosition waypoint1 = new GeoPosition(lat1, lon1);
         GeoPosition waypoint2 = new GeoPosition(lat2, lon2);
@@ -110,7 +110,9 @@ public class MapViewer {
 
         // Create a new RoadPainter for this segment
         RoadPainter roadPainter;
-        if (isWalkingPath) {
+        if (color == 0) {
+            roadPainter = new RoadPainter(newWaypoints, Color.GREEN);
+        } else if(color == 1){
             roadPainter = new RoadPainter(newWaypoints, Color.BLUE);
         } else {
             roadPainter = new RoadPainter(newWaypoints, Color.RED);
@@ -134,8 +136,8 @@ public class MapViewer {
 
     // Overloaded method for float parameters
     public static void drawPath(float lat1, float lon1, float lat2, float lon2, boolean isFirstIndex,
-                                boolean isLastIndex, boolean isWalkingPath) {
-        drawPath((double) lat1, (double) lon1, (double) lat2, (double) lon2, isFirstIndex, isLastIndex, isWalkingPath);
+                                boolean isLastIndex, int color) {
+        drawPath((double) lat1, (double) lon1, (double) lat2, (double) lon2, isFirstIndex, isLastIndex, color);
     }
 
     // Draws path between two points
@@ -143,11 +145,11 @@ public class MapViewer {
         MapViewer.drawPath(DistanceCalculator.getlat1(),
                 DistanceCalculator.getlon1(),
                 DistanceCalculator.getlat2(),
-                DistanceCalculator.getlon2(), true, true, false); // not a walking path
+                DistanceCalculator.getlon2(), true, true, 1); // not a walking path
     }
 
     // Draws path between multiple points
-    public static void drawExactPath(double[] coordinates0, double[] coordinates1, boolean isWalkingPath) {
+    public static void drawExactPath(double[] coordinates0, double[] coordinates1, int color) {
         ExactPathCalculator exactPath = new ExactPathCalculator();
         Pair<ArrayList<Pair<Double, Double>>, Double> res = exactPath.getPath(
                 new Pair<>(coordinates0[0], coordinates0[1]),
@@ -163,7 +165,7 @@ public class MapViewer {
                     res.first.get(i).first,
                     res.first.get(i).second,
                     res.first.get(i + 1).first,
-                    res.first.get(i + 1).second, isFirstIndex, isLastIndex, isWalkingPath);
+                    res.first.get(i + 1).second, isFirstIndex, isLastIndex, color);
         }
     }
 

@@ -339,7 +339,7 @@ public class MainWindow extends javax.swing.JFrame {
                 MapViewer.clearWaypoints();
                 switch (selectedMode) {
                         case "Exact path mode":
-                                MapViewer.drawExactPath(coordinates0, coordinates1, false);
+                                MapViewer.drawExactPath(coordinates0, coordinates1, 0);
                                 break;
                         case "Bus mode (closest distance)":
                                 busMode(s, e);
