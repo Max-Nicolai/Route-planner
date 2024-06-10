@@ -340,7 +340,7 @@ public class BusConnection {
 
         String detailsText = "<html>"
                 + "Details:<br/>"
-                + "Deperture time: " + adjustedDepartureTime + "<br/><br/>"
+                + "Departure time: " + adjustedDepartureTime + "<br/><br/>"
                 + "Bus Number: " + busInfo.get(currBestTrip.tripId).busNumber + "<br/><br/>"
                 + "Bus Headsign: " + busInfo.get(currBestTrip.tripId).headsign + "<br/><br/>"
                 + "Walking distance to the bus station: " + Math.round(startWalk2.second) + " meters<br/><br/>"
