@@ -238,7 +238,7 @@ public class BusConnection {
 
         displayPath(startWalk.first, true, true, false);
         getTripPathAndDisplay();
-        displayPath(endWalk.first, false, true, true);
+        displayPath(endWalk.first, false, true, false);
 
         System.out.println("The trip takes: " + currBestTrip.cost + " min");
 
