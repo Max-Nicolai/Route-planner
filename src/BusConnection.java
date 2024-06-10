@@ -7,14 +7,18 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 
-public class BusConnection
-{
+import io.github.cdimascio.dotenv.Dotenv;
+
+public class BusConnection {
     // Database setting
-    // private static final String URL = "jdbc:mysql://localhost:3306/gtfs";
-    private static final String URL = "jdbc:mysql://localhost:3306/GTFS";
-    private static final String USER = "root";
-    private static final String PASSWORD = "root";
-    //private static final String PASSWORD = "your_new_password";
+    Dotenv dotenv = Dotenv.load();
+    String URL = dotenv.get("DB_URL");
+    String USER = dotenv.get("DB_USER");
+    String PASSWORD = dotenv.get("DB_PASSWORD");
+
+    // private static final String URL = "jdbc:mysql://localhost:3306/GTFS";
+    // private static final String USER = "root";
+    // private static final String PASSWORD = "root";
 
     static Trip currBestTrip;
     Pair<Double, Double> startLocation;
