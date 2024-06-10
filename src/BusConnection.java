@@ -13,8 +13,8 @@ public class BusConnection
     // private static final String URL = "jdbc:mysql://localhost:3306/gtfs";
     private static final String URL = "jdbc:mysql://localhost:3306/GTFS";
     private static final String USER = "root";
-    // private static final String PASSWORD = "root";
-    private static final String PASSWORD = "your_new_password";
+    private static final String PASSWORD = "root";
+    //private static final String PASSWORD = "your_new_password";
 
     static Trip currBestTrip;
     Pair<Double, Double> startLocation;
@@ -253,6 +253,8 @@ public class BusConnection
 
         currBestTrip.cost -= currBestTrip.walkingTimeMinutes;
         currBestTrip.cost += (int) Math.ceil((exactWalkingDistance / 5000D) * 60D);
+
+        // HANDLE BUS VS WALK LOGIC HERE
 
         displayPath(startWalk.first, true, false);
         getTripPathAndDisplay();
