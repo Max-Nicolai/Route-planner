@@ -159,9 +159,11 @@ public class BusConnection {
     void getAllAcceptedRoutes(ArrayList<Integer> busStops, HashSet<Integer> availableRoutes, boolean isStart)
             throws SQLException
     {
+        String startTime = TimeSelector.getStartingTime();
+
         for (Integer stopId : busStops)
         {
-            getRoutesFromStopId(stopId, availableRoutes, isStart, "14:30:00", "17:00:00");
+            getRoutesFromStopId(stopId, availableRoutes, isStart, "12:00:00", "13:30:00");
         }
     }
 
@@ -351,7 +353,7 @@ public class BusConnection {
     
         String detailsText = "<html>"
             + "Details:<br/>"
-            + "Deperture time: " + adjustedDepartureTime + "<br/><br/>"
+            + "Departure time: " + adjustedDepartureTime + "<br/><br/>"
             + "Bus Number: " + busInfo.get(currBestTrip.tripId).busNumber + "<br/><br/>"
             + "Bus Headsign: " + busInfo.get(currBestTrip.tripId).headsign + "<br/><br/>"
             + "Walking distance to the bus station: " + Math.round(startWalk2.second) + " meters<br/><br/>"
