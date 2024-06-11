@@ -115,7 +115,7 @@ public class MainWindow extends javax.swing.JFrame {
                 // firstPostcodeField.setText("");
 
                 mode_combo.setModel(new javax.swing.DefaultComboBoxModel<>(
-                                new String[] { "Exact path mode", "Bus mode (closest distance)" }));
+                                new String[] { "Bus mode (closest distance)", "Exact path mode" }));
                 mode_combo.addActionListener(new java.awt.event.ActionListener() {
                         public void actionPerformed(java.awt.event.ActionEvent evt) {
                                 mode_comboActionPerformed(evt);
