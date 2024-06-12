@@ -28,10 +28,10 @@ public class TimeSelector extends JFrame {
         endMinuteComboBox = createMinuteComboBox();
         JPanel endTimePanel = createTimePanel(endHourComboBox, endMinuteComboBox);
 
-        // startHourComboBox.setSelectedItem("13");
-        // endHourComboBox.setSelectedItem("15");
-        setTime(startHourComboBox, startMinuteComboBox, false);
-        setTime(endHourComboBox, endMinuteComboBox, true);
+        startHourComboBox.setSelectedItem("10");
+        endHourComboBox.setSelectedItem("11");
+        // setTime(startHourComboBox, startMinuteComboBox, false);
+        // setTime(endHourComboBox, endMinuteComboBox, true);
 
     
         // Labels and components
@@ -44,7 +44,14 @@ public class TimeSelector extends JFrame {
     }
 
     public static String getStartingTime(){
-        return startHourComboBox.getSelectedItem() + ":" + startMinuteComboBox.getSelectedItem() + ":00";
+        return getStartingHour() + ":" + getStartingMinute() + ":00";
+    }
+
+    public static String getStartingHour(){
+        return startHourComboBox.getSelectedItem() + "";
+    }
+    public static String getStartingMinute(){
+        return startMinuteComboBox.getSelectedItem() + "";
     }
     
     public static String getEndingTime(){
@@ -90,7 +97,7 @@ public class TimeSelector extends JFrame {
         JPanel panel = new JPanel();
         panel.setBackground(new java.awt.Color(10, 10, 10));
         panel.add(hourComboBox);
-        panel.add(new JLabel(":"));
+        panel.add(new JLabel("<html><font color='white'>:</font></html>"));
         panel.add(minuteComboBox);
         return panel;
     }

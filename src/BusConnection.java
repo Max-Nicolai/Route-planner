@@ -162,6 +162,8 @@ public class BusConnection {
         String startTime = TimeSelector.getStartingTime();
         String endTime = TimeSelector.getEndingTime();
 
+        // System.out.println(startTime + " " + endTime);
+
         for (Integer stopId : busStops)
         {
             // getRoutesFromStopId(stopId, availableRoutes, isStart, "14:20:00", "20:30:00");
@@ -398,28 +400,46 @@ public class BusConnection {
         {
 
             LocalTime departureTime = departureTimeSql.toLocalTime();
+            int startingHour = Integer.parseInt(TimeSelector.getStartingHour());
+            int startingMinute = Integer.parseInt(TimeSelector.getStartingMinute());
 
-            LocalTime fixedTime = LocalTime.of(12,
+            // /////////////////////////////////////////////////////////////////////////////////////////////CHANGED 12 TO 10
+            /////////////////////// if fixed time is 11, it doesn't reach the lower part of the function
+            ////////////////////// if fixed time is 10, it reaches it but curre best trip is still null at the end
+            LocalTime fixedTime = LocalTime.of(startingHour,
                     (int) Math.ceil(((double) distanceToStartStop.get(startId) / 3600D) * 60D));
+
+                    System.out.println(departureTime + " " + fixedTime);
+                    System.out.println("End stop seq: " + departureTime + " Start stop seq: " + fixedTime);
 
             // check if it's possible to get to the bus stop before bus's departure time
             if (Duration.between(fixedTime, departureTime).isNegative() || endStopSeq < startStopSeq)
             {
                 cost = Integer.MAX_VALUE;
+
+                System.out.println("HI");
                 return;
             }
 
+            // doesn't reach this point
+            System.out.println("NEVER");
+
+
             LocalTime arrivalTime = arrivalTimeSql.toLocalTime();
-            fixedTime = LocalTime.of(12, 0);
+            System.out.println("Arrival time: " + arrivalTime + " Fixed time: " + fixedTime);
+            // /////////////////////////////////////////////////////////////////////////////////////////////CHANGED 12 TO 10
+            fixedTime = LocalTime.of(startingHour, startingMinute);
             Duration duration = Duration.between(fixedTime, arrivalTime);
 
             cost = (int) duration.getSeconds() / 60 + (int) Math.ceil(((double) distanceToEndStop.get(endId) / 3600D) * 60D);
-
+            
             if (currBestTrip == null || currBestTrip.cost > cost)
             {
                 currBestTrip = this;
                 walkingTimeMinutes = (int) Math.ceil(((double) distanceToEndStop.get(endId) / 3600D) * 60D);
             }
+
+            System.out.println("Best trip: " + currBestTrip.cost + " Cost:" + cost);
         }
 
     }
