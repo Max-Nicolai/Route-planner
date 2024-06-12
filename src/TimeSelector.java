@@ -3,6 +3,7 @@ import java.awt.*;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.sql.SQLException;
+import java.time.LocalTime;
 import java.util.HashSet;
 
 public class TimeSelector extends JFrame {
@@ -27,8 +28,11 @@ public class TimeSelector extends JFrame {
         endMinuteComboBox = createMinuteComboBox();
         JPanel endTimePanel = createTimePanel(endHourComboBox, endMinuteComboBox);
 
-        startHourComboBox.setSelectedItem("13");
-        endHourComboBox.setSelectedItem("15");
+        // startHourComboBox.setSelectedItem("13");
+        // endHourComboBox.setSelectedItem("15");
+        setTime(startHourComboBox, startMinuteComboBox, false);
+        setTime(endHourComboBox, endMinuteComboBox, true);
+
     
         // Labels and components
         timeSelectorPanel.add(new JLabel("<html>Text color: <font color='white'>Start Time: </font></html>"));
@@ -62,6 +66,24 @@ public class TimeSelector extends JFrame {
             minutes[i / 5] = String.format("%02d", i);
         }
         return new JComboBox<>(minutes);
+    }
+
+    public static void setTime(JComboBox<String> hourComboBox, JComboBox<String> minuteComboBox, boolean adjustTime) {
+        LocalTime currentTime = LocalTime.now();
+        
+        if (adjustTime) {
+            if (currentTime.isBefore(LocalTime.of(23, 0))) {
+                currentTime = currentTime.plusHours(2);
+            } else {
+                currentTime = currentTime.plusHours(10);
+            }
+        }
+
+        String currentHour = String.format("%02d", currentTime.getHour());
+        String currentMinute = String.format("%02d", (currentTime.getMinute() / 5) * 5); // Rounds to the nearest 5 minutes
+
+        hourComboBox.setSelectedItem(currentHour);
+        minuteComboBox.setSelectedItem(currentMinute);
     }
     
     private static JPanel createTimePanel(JComboBox<String> hourComboBox, JComboBox<String> minuteComboBox) {
