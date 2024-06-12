@@ -9,10 +9,13 @@ public class TimeSelector extends JFrame {
     public static JComboBox<String> startHourComboBox;
     public static JComboBox<String> startMinuteComboBox;
 
+    public static JComboBox<String> endHourComboBox;
+    public static JComboBox<String> endMinuteComboBox;
+
     public static JPanel createTimeSelectorPanel() {
         JPanel timeSelectorPanel = new JPanel();
         timeSelectorPanel.setLayout(new GridLayout(2, 2, 5, 5)); // 2 rows, 2 columns, 5px padding
-        timeSelectorPanel.setBackground(Color.BLACK);
+        timeSelectorPanel.setBackground(new java.awt.Color(10, 10, 10));
     
         // Start time selectors
         startHourComboBox = createHourComboBox();
@@ -20,9 +23,12 @@ public class TimeSelector extends JFrame {
         JPanel startTimePanel = createTimePanel(startHourComboBox, startMinuteComboBox);
     
         // End time selectors
-        JComboBox<String> endHourComboBox = createHourComboBox();
-        JComboBox<String> endMinuteComboBox = createMinuteComboBox();
+        endHourComboBox = createHourComboBox();
+        endMinuteComboBox = createMinuteComboBox();
         JPanel endTimePanel = createTimePanel(endHourComboBox, endMinuteComboBox);
+
+        startHourComboBox.setSelectedItem("13");
+        endHourComboBox.setSelectedItem("15");
     
         // Labels and components
         timeSelectorPanel.add(new JLabel("<html>Text color: <font color='white'>Start Time: </font></html>"));
@@ -35,6 +41,10 @@ public class TimeSelector extends JFrame {
 
     public static String getStartingTime(){
         return startHourComboBox.getSelectedItem() + ":" + startMinuteComboBox.getSelectedItem() + ":00";
+    }
+    
+    public static String getEndingTime(){
+        return endHourComboBox.getSelectedItem() + ":" + endMinuteComboBox.getSelectedItem() + ":00";
     }
     
 
@@ -56,7 +66,7 @@ public class TimeSelector extends JFrame {
     
     private static JPanel createTimePanel(JComboBox<String> hourComboBox, JComboBox<String> minuteComboBox) {
         JPanel panel = new JPanel();
-        panel.setBackground(Color.BLACK);
+        panel.setBackground(new java.awt.Color(10, 10, 10));
         panel.add(hourComboBox);
         panel.add(new JLabel(":"));
         panel.add(minuteComboBox);

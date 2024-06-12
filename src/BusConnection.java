@@ -160,10 +160,12 @@ public class BusConnection {
             throws SQLException
     {
         String startTime = TimeSelector.getStartingTime();
+        String endTime = TimeSelector.getEndingTime();
 
         for (Integer stopId : busStops)
         {
-            getRoutesFromStopId(stopId, availableRoutes, isStart, "12:00:00", "13:30:00");
+            // getRoutesFromStopId(stopId, availableRoutes, isStart, "14:20:00", "20:30:00");
+            getRoutesFromStopId(stopId, availableRoutes, isStart, startTime, endTime);
         }
     }
 
