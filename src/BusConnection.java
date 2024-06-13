@@ -7,6 +7,8 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 
+import javax.swing.JOptionPane;
+
 import io.github.cdimascio.dotenv.Dotenv;
 
 public class BusConnection {
@@ -40,11 +42,14 @@ public class BusConnection {
     ArrayList<Trip> possibleTrips = new ArrayList<>();
     static HashMap<Integer, BusInfo> busInfo = new HashMap<>();
 
-    public BusConnection(Pair<Double, Double> startCoordinates, Pair<Double, Double> endCoordinates)
+    public static boolean isTooLate;
+
+    // public BusConnection(Pair<Double, Double> startCoordinates, Pair<Double, Double> endCoordinates)
+    public BusConnection()
             throws SQLException
     {
-        startLocation = startCoordinates;
-        endLocation = endCoordinates;
+        // startLocation = startCoordinates;
+        // endLocation = endCoordinates;
         DriverManager.registerDriver(new com.mysql.cj.jdbc.Driver());
     }
 
@@ -81,7 +86,7 @@ public class BusConnection {
             {
                 int stopId = rs.getInt("stop_id");
                 int distance = rs.getInt("distance");
-
+ 
                 // add the coordinates of the bus stops to the hashmap
                 stopToCoordinates.put(stopId,
                         new Pair<Double, Double>(rs.getDouble("stop_lat"), rs.getDouble("stop_lon")));
@@ -162,12 +167,17 @@ public class BusConnection {
         String startTime = TimeSelector.getStartingTime();
         String endTime = TimeSelector.getEndingTime();
 
-        // System.out.println(startTime + " " + endTime);
-
-        for (Integer stopId : busStops)
-        {
-            // getRoutesFromStopId(stopId, availableRoutes, isStart, "14:20:00", "20:30:00");
-            getRoutesFromStopId(stopId, availableRoutes, isStart, startTime, endTime);
+        if(isTooLate){
+            for (Integer stopId : busStops)
+            {
+                getRoutesFromStopId(stopId, availableRoutes, isStart, "00:00:00", "12:30:00");
+            }
+        } else{
+            for (Integer stopId : busStops)
+            {
+                // getRoutesFromStopId(stopId, availableRoutes, isStart, "12:00:00", "14:00:00");
+                getRoutesFromStopId(stopId, availableRoutes, isStart, startTime, endTime);
+            }
         }
     }
 
@@ -201,32 +211,49 @@ public class BusConnection {
         // dest coordinates
         Pair<Double, Double> e = new Pair<>(50.837029, 5.712795);
         // 50.842150, 5.686080
-        BusConnection x = new BusConnection(s, e);
-        x.findBestTrip(4);
+        // BusConnection x = new BusConnection(s, e);
+        BusConnection x = new BusConnection();
+        x.findBestTrip(4, s, e);
+        x.findBestTrip(4, e, s);
 
     }
 
     volatile static Pair<ArrayList<Pair<Double, Double>>, Double> startWalk;
     volatile static Pair<ArrayList<Pair<Double, Double>>, Double> endWalk;
 
-    boolean findBestTrip(int searchLimit) throws SQLException
+    boolean findBestTrip(int searchLimit, Pair<Double, Double> startCoordinates, Pair<Double, Double> endCoordinates) throws SQLException
     {
+        System.out.println("Search limit: " + searchLimit);
+
+        startLocation = startCoordinates;
+        endLocation = endCoordinates;
+
         closestBusStops(startLocation.first, startLocation.second, searchLimit, startStopIds, distanceToStartStop);
         closestBusStops(endLocation.first, endLocation.second, searchLimit, endStopIds, distanceToEndStop);
         calculateRoutes();
 
-        // if currBestTrip is null return false - Failure Code
+
+        ///////////////////////////////////////ADDED TWO ADDITIONAL CONDITIONS //////////////////////////////////////
+        // if (currBestTrip == null || !stopToCoordinates.containsKey(currBestTrip.startId) || !stopToCoordinates.containsKey(currBestTrip.endId))
         if (currBestTrip == null)
         {
             return false;
         }
 
+        System.out.println("currBestTrip: " + currBestTrip + " Start id: " + currBestTrip.startId + " End id: " + currBestTrip.endId);
+        System.out.println(stopToCoordinates.containsKey(currBestTrip.startId));
+        System.out.println(stopToCoordinates.containsKey(currBestTrip.endId));
+
+        // stopToCoordinates doesn't have keys of currBestTrip startId and endId
+        ////////////////////////////////////////////////////////////////////////////////////////
         Thread t1 = new Thread(() ->
         {
+            // System.out.println("Start loc: " + startLocation + " " + stopToCoordinates.get(currBestTrip.startId));
             startWalk = new ExactPathCalculator().getPath(startLocation, stopToCoordinates.get(currBestTrip.startId));
         });
         Thread t2 = new Thread(() ->
         {
+            // System.out.println("End loc: " + stopToCoordinates.get(currBestTrip.endId) + " " + endLocation);
             endWalk = new ExactPathCalculator().getPath(stopToCoordinates.get(currBestTrip.endId), endLocation);
         });
 
@@ -247,7 +274,7 @@ public class BusConnection {
         currBestTrip.cost -= currBestTrip.walkingTimeMinutes;
         currBestTrip.cost += (int) Math.ceil((exactWalkingDistance / 5000D) * 60D);
 
-         
+        // MapViewer.clearWaypoints();
         displayPath(startWalk.first, true, true, 0, true);
         getTripPathAndDisplay();
         displayPath(endWalk.first, false, true, 2, true);
@@ -343,6 +370,14 @@ public class BusConnection {
     }
     
     public static String getTripDetails(Trip currBestTrip, HashMap<Integer, BusInfo> busInfo, Pair<ArrayList<Pair<Double, Double>>, Double> startWalk2, Pair<ArrayList<Pair<Double, Double>>, Double> endWalk2) {
+        if(currBestTrip == null){
+            // try to search again with starting time set to 0:00
+
+            JOptionPane.showMessageDialog(null, "Could not find trip between two points",
+                        "Error", JOptionPane.WARNING_MESSAGE);
+            // MainWindow.busMode(startLocation, endLocation);
+        }
+
         // Calculate the adjusted departure time by subtracting the walking time
         LocalTime departureTime = currBestTrip.departureTimeSql.toLocalTime();
         int walkingTimeToBus = (int) Math.ceil(startWalk2.second / 80.0); // Assuming an average walking speed of 80 meters per minute
@@ -400,35 +435,42 @@ public class BusConnection {
         {
 
             LocalTime departureTime = departureTimeSql.toLocalTime();
-            int startingHour = Integer.parseInt(TimeSelector.getStartingHour());
-            int startingMinute = Integer.parseInt(TimeSelector.getStartingMinute());
+            // int startingHour = Integer.parseInt(TimeSelector.getStartingHour());
+            // int startingMinute = Integer.parseInt(TimeSelector.getStartingMinute());
+            int startingHour = 12;
+            int startingMinute = 0;
 
-            // /////////////////////////////////////////////////////////////////////////////////////////////CHANGED 12 TO 10
-            /////////////////////// if fixed time is 11, it doesn't reach the lower part of the function
-            ////////////////////// if fixed time is 10, it reaches it but curre best trip is still null at the end
+            // /////////////////////////////////////////////////////////////////////////////////////////////CHANGED 12 TO starting time
             LocalTime fixedTime = LocalTime.of(startingHour,
                     (int) Math.ceil(((double) distanceToStartStop.get(startId) / 3600D) * 60D));
+            if(isTooLate){
+                fixedTime = LocalTime.of(0,
+                    (int) Math.ceil(((double) distanceToStartStop.get(startId) / 3600D) * 60D));
+            }
 
-                    System.out.println(departureTime + " " + fixedTime);
-                    System.out.println("End stop seq: " + departureTime + " Start stop seq: " + fixedTime);
+                    // System.out.println(departureTime + " " + fixedTime);
+                    // System.out.println("End stop seq: " + departureTime + " Start stop seq: " + fixedTime);
 
             // check if it's possible to get to the bus stop before bus's departure time
             if (Duration.between(fixedTime, departureTime).isNegative() || endStopSeq < startStopSeq)
             {
                 cost = Integer.MAX_VALUE;
 
-                System.out.println("HI");
+                // System.out.println("HI");
                 return;
             }
 
             // doesn't reach this point
-            System.out.println("NEVER");
+            // System.out.println("NEVER");
 
 
             LocalTime arrivalTime = arrivalTimeSql.toLocalTime();
-            System.out.println("Arrival time: " + arrivalTime + " Fixed time: " + fixedTime);
-            // /////////////////////////////////////////////////////////////////////////////////////////////CHANGED 12 TO 10
+            // System.out.println("Arrival time: " + arrivalTime + " Fixed time: " + fixedTime);
+            // /////////////////////////////////////////////////////////////////////////////////////////////CHANGED 12 starting time
             fixedTime = LocalTime.of(startingHour, startingMinute);
+            if(isTooLate){
+                fixedTime = LocalTime.of(0, 0);
+            }
             Duration duration = Duration.between(fixedTime, arrivalTime);
 
             cost = (int) duration.getSeconds() / 60 + (int) Math.ceil(((double) distanceToEndStop.get(endId) / 3600D) * 60D);
@@ -439,7 +481,7 @@ public class BusConnection {
                 walkingTimeMinutes = (int) Math.ceil(((double) distanceToEndStop.get(endId) / 3600D) * 60D);
             }
 
-            System.out.println("Best trip: " + currBestTrip.cost + " Cost:" + cost);
+            // System.out.println("Best trip: " + currBestTrip.cost + " Cost:" + cost);
         }
 
     }
