@@ -26,12 +26,19 @@ import java.util.ArrayList;
 public class MainWindow extends javax.swing.JFrame {
         static Time departureTime = Time.valueOf("12:00:00");
         static Time arrivalTime = Time.valueOf("12:00:00");
+        BusConnection x;
 
         /**
          * Creates new form java
          */
         public MainWindow() {
                 initComponents();
+
+                try {
+                        x = new BusConnection();               
+                } catch (Exception e) {
+                        // TODO: handle exception
+                }
         }
 
         /**
@@ -336,14 +343,16 @@ public class MainWindow extends javax.swing.JFrame {
                 pack();
         }// </editor-fold>
 
-        private void busMode(Pair<Double, Double> s, Pair<Double, Double> e) {
+        public void busMode(Pair<Double, Double> s, Pair<Double, Double> e) {
                 boolean tripFound = false;
                 int searchLimit = 4;
                 while (!tripFound && searchLimit <= 32) {
-                        BusConnection x;
+                        // BusConnection x;
                         try {
-                                x = new BusConnection(s, e);
-                                tripFound = x.findBestTrip(searchLimit);
+                                // x = new BusConnection(s, e);
+                                // x = new BusConnection();
+                                MapViewer.clearWaypoints();
+                                tripFound = x.findBestTrip(searchLimit, s, e);
                         } catch (SQLException e1) {
                                 e1.printStackTrace();
                         }
@@ -375,7 +384,8 @@ public class MainWindow extends javax.swing.JFrame {
                                 break;
                 }
 
-                // MapViewer.clearWaypoints();
+                //////////////////////////////////// UNCOMMENTED THIS //////////////////////////////////////
+                MapViewer.clearWaypoints();
 
                 // calculate and display the distance between two points
                 double distance = DistanceCalculator.calculateDistance(

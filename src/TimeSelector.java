@@ -28,10 +28,10 @@ public class TimeSelector extends JFrame {
         endMinuteComboBox = createMinuteComboBox();
         JPanel endTimePanel = createTimePanel(endHourComboBox, endMinuteComboBox);
 
-        startHourComboBox.setSelectedItem("10");
-        endHourComboBox.setSelectedItem("11");
-        // setTime(startHourComboBox, startMinuteComboBox, false);
-        // setTime(endHourComboBox, endMinuteComboBox, true);
+        startHourComboBox.setSelectedItem("19");
+        endHourComboBox.setSelectedItem("21");
+        // setCurrentTime(startHourComboBox, startMinuteComboBox, false);
+        // setCurrentTime(endHourComboBox, endMinuteComboBox, true);
 
     
         // Labels and components
@@ -75,7 +75,7 @@ public class TimeSelector extends JFrame {
         return new JComboBox<>(minutes);
     }
 
-    public static void setTime(JComboBox<String> hourComboBox, JComboBox<String> minuteComboBox, boolean adjustTime) {
+    public static void setCurrentTime(JComboBox<String> hourComboBox, JComboBox<String> minuteComboBox, boolean adjustTime) {
         LocalTime currentTime = LocalTime.now();
         
         if (adjustTime) {
