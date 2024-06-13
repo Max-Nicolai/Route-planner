@@ -56,6 +56,12 @@ public class AddressFinder {
                 e.printStackTrace();
             }
         }
+
+        if(latLng == null){
+            JOptionPane.showMessageDialog(null, "Latitude and longitude not found, try different postal code",
+                        "Coordinates not found", JOptionPane.WARNING_MESSAGE);
+        } 
+
         return latLng != null ? latLng : new String[] { "Latitude not found", "Longitude not found" };
     }
 
