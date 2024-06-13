@@ -18,6 +18,7 @@ public class BusConnection {
     String USER = dotenv.get("DB_USER");
     String PASSWORD = dotenv.get("DB_PASSWORD");
     static Trip currBestTrip;
+    Trip firstTrip;
     Pair<Double, Double> startLocation;
     Pair<Double, Double> endLocation;
     ArrayList<Pair<Double, Double>> pathCoordinates = new ArrayList<>();
@@ -167,6 +168,8 @@ public class BusConnection {
         String startTime = TimeSelector.getStartingTime();
         String endTime = TimeSelector.getEndingTime();
 
+        System.out.println(startTime + " " + endTime);
+
         if(isTooLate){
             for (Integer stopId : busStops)
             {
@@ -225,6 +228,7 @@ public class BusConnection {
     {
         System.out.println("Search limit: " + searchLimit);
 
+        currBestTrip = firstTrip;
         startLocation = startCoordinates;
         endLocation = endCoordinates;
 
@@ -435,10 +439,10 @@ public class BusConnection {
         {
 
             LocalTime departureTime = departureTimeSql.toLocalTime();
-            // int startingHour = Integer.parseInt(TimeSelector.getStartingHour());
-            // int startingMinute = Integer.parseInt(TimeSelector.getStartingMinute());
-            int startingHour = 12;
-            int startingMinute = 0;
+            int startingHour = Integer.parseInt(TimeSelector.getStartingHour());
+            int startingMinute = Integer.parseInt(TimeSelector.getStartingMinute());
+            // int startingHour = 12;
+            // int startingMinute = 0;
 
             // /////////////////////////////////////////////////////////////////////////////////////////////CHANGED 12 TO starting time
             LocalTime fixedTime = LocalTime.of(startingHour,
@@ -478,6 +482,11 @@ public class BusConnection {
             if (currBestTrip == null || currBestTrip.cost > cost)
             {
                 currBestTrip = this;
+
+                if(firstTrip == null){
+                    firstTrip = this;
+                }
+
                 walkingTimeMinutes = (int) Math.ceil(((double) distanceToEndStop.get(endId) / 3600D) * 60D);
             }
 
