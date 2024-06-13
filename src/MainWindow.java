@@ -6,6 +6,8 @@
 import java.awt.*;
 import java.awt.BorderLayout;
 import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.HashSet;
 
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
@@ -351,7 +353,28 @@ public class MainWindow extends javax.swing.JFrame {
                         try {
                                 // x = new BusConnection(s, e);
                                 // x = new BusConnection();
-                                MapViewer.clearWaypoints();
+                                // MapViewer.clearWaypoints();
+
+                                x.startLocation = s;
+                                x.endLocation = e;
+                                x.currBestTrip = null;
+                                x.pathCoordinates = new ArrayList<>();
+                                x.trips = new ArrayList<>();
+                                x.stopToCoordinates = new HashMap<>();
+                                x.usedRoutes = new HashSet<>();
+
+                                x.endStopIds = new ArrayList<>();
+                                x.startStopIds = new ArrayList<>();
+                                x.distanceToEndStop = new HashMap<>();
+                                x.distanceToStartStop = new HashMap<>();
+                                x.routeToStartStop = new HashMap<>();
+                                x.routeToEndStop = new HashMap<>();
+                                x.routeToTrip = new HashMap<>();
+                                x.possibleTrips = new ArrayList<>();
+                                x.busInfo = new HashMap<>();
+
+
+
                                 tripFound = x.findBestTrip(searchLimit, s, e);
                         } catch (SQLException e1) {
                                 e1.printStackTrace();
@@ -385,7 +408,7 @@ public class MainWindow extends javax.swing.JFrame {
                 }
 
                 //////////////////////////////////// UNCOMMENTED THIS //////////////////////////////////////
-                MapViewer.clearWaypoints();
+                // MapViewer.clearWaypoints();
 
                 // calculate and display the distance between two points
                 double distance = DistanceCalculator.calculateDistance(

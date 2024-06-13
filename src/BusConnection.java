@@ -17,31 +17,31 @@ public class BusConnection {
     String URL = dotenv.get("DB_URL");
     String USER = dotenv.get("DB_USER");
     String PASSWORD = dotenv.get("DB_PASSWORD");
-    static Trip currBestTrip;
+    public static Trip currBestTrip;
     Trip firstTrip;
-    Pair<Double, Double> startLocation;
-    Pair<Double, Double> endLocation;
-    ArrayList<Pair<Double, Double>> pathCoordinates = new ArrayList<>();
-    ArrayList<Trip> trips = new ArrayList<>();
-    HashMap<Integer, Pair> stopToCoordinates = new HashMap<>();
-    HashSet<Integer> usedRoutes = new HashSet<>();
+    public static Pair<Double, Double> startLocation;
+    public static Pair<Double, Double> endLocation;
+    public static ArrayList<Pair<Double, Double>> pathCoordinates = new ArrayList<>();
+    public static ArrayList<Trip> trips = new ArrayList<>();
+    public static HashMap<Integer, Pair> stopToCoordinates = new HashMap<>();
+    public static HashSet<Integer> usedRoutes = new HashSet<>();
 
     // list of acceptable destination bus stops' ids
-    ArrayList<Integer> endStopIds = new ArrayList<>();
+    public static ArrayList<Integer> endStopIds = new ArrayList<>();
 
     // list of acceptable start bus stops' ids
-    ArrayList<Integer> startStopIds = new ArrayList<>();
+    public static ArrayList<Integer> startStopIds = new ArrayList<>();
 
     // distance from a destination bus stop to the destination point in meters
-    HashMap<Integer, Integer> distanceToEndStop = new HashMap<>();
+    public static HashMap<Integer, Integer> distanceToEndStop = new HashMap<>();
 
     // distance from starting location to a start bus stop
-    HashMap<Integer, Integer> distanceToStartStop = new HashMap<>();
-    HashMap<Integer, Integer> routeToStartStop = new HashMap<>();
-    HashMap<Integer, Integer> routeToEndStop = new HashMap<>();
-    HashMap<Integer, Integer> routeToTrip = new HashMap<>();
-    ArrayList<Trip> possibleTrips = new ArrayList<>();
-    static HashMap<Integer, BusInfo> busInfo = new HashMap<>();
+    public static HashMap<Integer, Integer> distanceToStartStop = new HashMap<>();
+    public static HashMap<Integer, Integer> routeToStartStop = new HashMap<>();
+    public static HashMap<Integer, Integer> routeToEndStop = new HashMap<>();
+    public static HashMap<Integer, Integer> routeToTrip = new HashMap<>();
+    public static ArrayList<Trip> possibleTrips = new ArrayList<>();
+    public static HashMap<Integer, BusInfo> busInfo = new HashMap<>();
 
     public static boolean isTooLate;
 
@@ -228,9 +228,11 @@ public class BusConnection {
     {
         System.out.println("Search limit: " + searchLimit);
 
-        currBestTrip = firstTrip;
-        startLocation = startCoordinates;
-        endLocation = endCoordinates;
+        // these might cause the problem
+        // startLocation = startCoordinates;
+        // endLocation = endCoordinates;
+
+        // currBestTrip = firstTrip;
 
         closestBusStops(startLocation.first, startLocation.second, searchLimit, startStopIds, distanceToStartStop);
         closestBusStops(endLocation.first, endLocation.second, searchLimit, endStopIds, distanceToEndStop);
