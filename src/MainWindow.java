@@ -385,7 +385,7 @@ public class MainWindow extends javax.swing.JFrame {
                 
         }
 
-                private void submitButtonActionPerformed(java.awt.event.ActionEvent evt) {
+        private void submitButtonActionPerformed(java.awt.event.ActionEvent evt) {
                 String firstPostcode = firstPostcodeField.getText().replaceAll("\\s+", "").toUpperCase();
                 String secondPostcode = secondPostcodeField.getText().replaceAll("\\s+", "").toUpperCase();
 
@@ -440,7 +440,13 @@ public class MainWindow extends javax.swing.JFrame {
                                         " <br>Bus arrival time: " + arrivalTime.toString() +
                                         " </html>";
                         informationLabel.setText(labelText);
-                        DetailsLabel.setText(BusConnection.getTripDetails(BusConnection.currBestTrip, BusConnection.busInfo, BusConnection.startWalk, BusConnection.endWalk));
+                        try {
+                                DetailsLabel.setText(BusConnection.getTripDetails(BusConnection.currBestTrip, BusConnection.busInfo, BusConnection.startWalk, BusConnection.endWalk));
+                                
+                        } catch (Exception ex) {
+                                JOptionPane.showMessageDialog(null, "Could not find a trip, if time is late, try setting it over midnight",
+                                "Error", JOptionPane.WARNING_MESSAGE);
+                        }
                         // Assuming currBestTrip, busInfo, startWalk, and endWalk are already defined and populated objects
                 } else {
                         String labelText = "<html>Distance: " + formattedDistance +

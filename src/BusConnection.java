@@ -165,10 +165,14 @@ public class BusConnection {
         DateTimeFormatter formatter = DateTimeFormatter.ofPattern("HH:mm:ss");
         LocalTime startLocalTime = LocalTime.parse(startTime, formatter);
         LocalTime thresholdTime = LocalTime.parse("05:00:00", formatter);
+        LocalTime lateTime = LocalTime.parse("21:59:59", formatter);
 
         if (startLocalTime.isBefore(thresholdTime)) {
             startTime = "05:00:00";
             endTime = "06:00:00";
+        }
+        if (startLocalTime.isAfter(lateTime)) {
+            endTime = "23:59:59";
         }
 
         System.out.println(startTime + " " + endTime);

@@ -125,11 +125,11 @@ public class MapViewer {
     // Create a new RoadPainter for this segment
     RoadPainter roadPainter;
     if (color == 0) {
-        roadPainter = new RoadPainter(newWaypoints, Color.GREEN, stroke);
+        roadPainter = new RoadPainter(newWaypoints, Color.MAGENTA, stroke);
     } else if (color == 1) {
         roadPainter = new RoadPainter(newWaypoints, Color.BLUE, stroke);
     } else {
-        roadPainter = new RoadPainter(newWaypoints, Color.MAGENTA, stroke);
+        roadPainter = new RoadPainter(newWaypoints, Color.RED, stroke);
     }
 
     // Add the new RoadPainter to the list
