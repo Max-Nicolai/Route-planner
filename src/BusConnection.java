@@ -40,13 +40,11 @@ public class BusConnection {
     ArrayList<Trip> possibleTrips = new ArrayList<>();
     static HashMap<Integer, BusInfo> busInfo = new HashMap<>();
 
-    public static boolean isTooLate;
+    static boolean isTooLate = false;
 
-    public BusConnection(Pair<Double, Double> startCoordinates, Pair<Double, Double> endCoordinates)
+    public BusConnection()
             throws SQLException
     {
-        startLocation = startCoordinates;
-        endLocation = endCoordinates;
         DriverManager.registerDriver(new com.mysql.cj.jdbc.Driver());
     }
 
@@ -218,20 +216,27 @@ public class BusConnection {
         // dest coordinates
         Pair<Double, Double> e = new Pair<>(50.837029, 5.712795);
         // 50.842150, 5.686080
-        BusConnection x = new BusConnection(s, e);
-        x.findBestTrip(4);
+        BusConnection x = new BusConnection();
+        x.findBestTrip(4, s, e);
 
     }
 
     volatile static Pair<ArrayList<Pair<Double, Double>>, Double> startWalk;
     volatile static Pair<ArrayList<Pair<Double, Double>>, Double> endWalk;
 
-    boolean findBestTrip(int searchLimit) throws SQLException
+    boolean findBestTrip(int searchLimit, Pair<Double, Double> startCoordinates, Pair<Double, Double> endCoordinates) throws SQLException
     {
         closestBusStops(startLocation.first, startLocation.second, searchLimit, startStopIds, distanceToStartStop);
         closestBusStops(endLocation.first, endLocation.second, searchLimit, endStopIds, distanceToEndStop);
         calculateRoutes();
 
+
+
+        ///////////////////////////////////////ADDED TWO ADDITIONAL CONDITIONS //////////////////////////////////////
+        // if (currBestTrip == null && searchLimit > 30)
+        // {
+        //     MainWindow.busMode(startCoordinates, endCoordinates, true);
+        // }   
         // if currBestTrip is null return false - Failure Code
         if (currBestTrip == null)
         {
@@ -243,6 +248,7 @@ public class BusConnection {
 
         // stopToCoordinates doesn't have keys of currBestTrip startId and endId
         ////////////////////////////////////////////////////////////////////////////////////////
+
         Thread t1 = new Thread(() ->
         {
             startWalk = new ExactPathCalculator().getPath(startLocation, stopToCoordinates.get(currBestTrip.startId));
@@ -268,6 +274,7 @@ public class BusConnection {
 
         currBestTrip.cost -= currBestTrip.walkingTimeMinutes;
         currBestTrip.cost += (int) Math.ceil((exactWalkingDistance / 5000D) * 60D);
+
 
         displayPath(startWalk.first, true, true, 0, true);
         getTripPathAndDisplay();
