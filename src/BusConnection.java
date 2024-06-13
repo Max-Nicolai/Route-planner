@@ -168,17 +168,25 @@ public class BusConnection {
         String startTime = TimeSelector.getStartingTime();
         String endTime = TimeSelector.getEndingTime();
 
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("HH:mm:ss");
+        LocalTime startLocalTime = LocalTime.parse(startTime, formatter);
+        LocalTime thresholdTime = LocalTime.parse("05:00:00", formatter);
+
+        if (startLocalTime.isBefore(thresholdTime)) {
+            startTime = "05:00:00";
+            endTime = "06:00:00";
+        }
+
         System.out.println(startTime + " " + endTime);
 
         if(isTooLate){
             for (Integer stopId : busStops)
             {
-                getRoutesFromStopId(stopId, availableRoutes, isStart, "00:00:00", "12:30:00");
+                getRoutesFromStopId(stopId, availableRoutes, isStart, "01:00:00", "07:00:00");
             }
         } else{
             for (Integer stopId : busStops)
             {
-                // getRoutesFromStopId(stopId, availableRoutes, isStart, "12:00:00", "14:00:00");
                 getRoutesFromStopId(stopId, availableRoutes, isStart, startTime, endTime);
             }
         }
@@ -239,13 +247,16 @@ public class BusConnection {
         calculateRoutes();
 
 
+
         ///////////////////////////////////////ADDED TWO ADDITIONAL CONDITIONS //////////////////////////////////////
-        // if (currBestTrip == null || !stopToCoordinates.containsKey(currBestTrip.startId) || !stopToCoordinates.containsKey(currBestTrip.endId))
+        // if (currBestTrip == null && searchLimit > 30)
+        // {
+        //     MainWindow.busMode(startCoordinates, endCoordinates, true);
+        // }   
         if (currBestTrip == null)
         {
             return false;
         }
-
         System.out.println("currBestTrip: " + currBestTrip + " Start id: " + currBestTrip.startId + " End id: " + currBestTrip.endId);
         System.out.println(stopToCoordinates.containsKey(currBestTrip.startId));
         System.out.println(stopToCoordinates.containsKey(currBestTrip.endId));
@@ -261,7 +272,7 @@ public class BusConnection {
         {
             // System.out.println("End loc: " + stopToCoordinates.get(currBestTrip.endId) + " " + endLocation);
             endWalk = new ExactPathCalculator().getPath(stopToCoordinates.get(currBestTrip.endId), endLocation);
-        });
+        });     
 
         t1.start();
         t2.start();
@@ -280,10 +291,13 @@ public class BusConnection {
         currBestTrip.cost -= currBestTrip.walkingTimeMinutes;
         currBestTrip.cost += (int) Math.ceil((exactWalkingDistance / 5000D) * 60D);
 
-        // MapViewer.clearWaypoints();
         displayPath(startWalk.first, true, true, 0, true);
         getTripPathAndDisplay();
         displayPath(endWalk.first, false, true, 2, true);
+
+        // displayPath(startWalk.first, true, true, 0, true);
+        // getTripPathAndDisplay();
+        // displayPath(endWalk.first, false, true, 2, true);
 
         System.out.println("The trip takes: " + currBestTrip.cost + " min");
 
@@ -450,7 +464,7 @@ public class BusConnection {
             LocalTime fixedTime = LocalTime.of(startingHour,
                     (int) Math.ceil(((double) distanceToStartStop.get(startId) / 3600D) * 60D));
             if(isTooLate){
-                fixedTime = LocalTime.of(0,
+                fixedTime = LocalTime.of(1,
                     (int) Math.ceil(((double) distanceToStartStop.get(startId) / 3600D) * 60D));
             }
 
@@ -475,7 +489,7 @@ public class BusConnection {
             // /////////////////////////////////////////////////////////////////////////////////////////////CHANGED 12 starting time
             fixedTime = LocalTime.of(startingHour, startingMinute);
             if(isTooLate){
-                fixedTime = LocalTime.of(0, 0);
+                fixedTime = LocalTime.of(1, 0);
             }
             Duration duration = Duration.between(fixedTime, arrivalTime);
 

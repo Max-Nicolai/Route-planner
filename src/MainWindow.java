@@ -28,7 +28,7 @@ import java.util.ArrayList;
 public class MainWindow extends javax.swing.JFrame {
         static Time departureTime = Time.valueOf("12:00:00");
         static Time arrivalTime = Time.valueOf("12:00:00");
-        BusConnection x;
+        static BusConnection x;
 
         /**
          * Creates new form java
@@ -345,7 +345,7 @@ public class MainWindow extends javax.swing.JFrame {
                 pack();
         }// </editor-fold>
 
-        public void busMode(Pair<Double, Double> s, Pair<Double, Double> e) {
+        public static void busMode(Pair<Double, Double> s, Pair<Double, Double> e, boolean isTooLate) {
                 boolean tripFound = false;
                 int searchLimit = 4;
                 while (!tripFound && searchLimit <= 32) {
@@ -362,6 +362,7 @@ public class MainWindow extends javax.swing.JFrame {
                                 x.trips = new ArrayList<>();
                                 x.stopToCoordinates = new HashMap<>();
                                 x.usedRoutes = new HashSet<>();
+                                x.isTooLate = isTooLate;
 
                                 x.endStopIds = new ArrayList<>();
                                 x.startStopIds = new ArrayList<>();
@@ -401,7 +402,7 @@ public class MainWindow extends javax.swing.JFrame {
                                 MapViewer.drawExactPath(coordinates0, coordinates1, 0);
                                 break;
                         case "Bus mode (closest distance)":
-                                busMode(s, e);
+                                busMode(s, e, false);
                                 break;
                         default:
                                 break;
