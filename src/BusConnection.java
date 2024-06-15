@@ -22,6 +22,7 @@ public class BusConnection {
     ArrayList<Trip> trips = new ArrayList<>();
     HashMap<Integer, Pair> stopToCoordinates = new HashMap<>();
     HashSet<Integer> usedRoutes = new HashSet<>();
+    int searchLimitForTest = 4;
 
 
 
@@ -45,11 +46,12 @@ public class BusConnection {
     static boolean isTooLate = false;
     static boolean isTesting = false;
 
-    public BusConnection(Pair<Double, Double> startCoordinates, Pair<Double, Double> endCoordinates)
+    public BusConnection(Pair<Double, Double> startCoordinates, Pair<Double, Double> endCoordinates, int searchLimitForTest)
             throws SQLException
     {
         startLocation = startCoordinates;
         endLocation = endCoordinates;
+        this.searchLimitForTest = searchLimitForTest;
 
         startStopIds = new ArrayList<>();
         endStopIds = new ArrayList<>();
@@ -296,7 +298,7 @@ public class BusConnection {
         Pair<Double, Double> s1 = new Pair<>(50.87289896, 5.724601474);
         Pair<Double, Double> e1 = new Pair<>(50.84616523, 5.687592983);
 
-        // BusConnection x = new BusConnection(s1, e1);
+        BusConnection x = new BusConnection(s1, e1, 4);
         // x.findBestTrip(30);
         
         // BusConnection x1 = new BusConnection(s1, e1);
@@ -304,33 +306,32 @@ public class BusConnection {
 
         
         for(int i = 0; i < 2; i++){
-            // testObjectCreation(s1, e1);
-            recursive(32, s1, e1);
+            x.testObjectCreation(s1, e1);
+            // recursive(2, s1, e1);
         }   
 
     }
 
-    public static void testObjectCreation(Pair<Double, Double> s, Pair<Double, Double> e){
+    public void testObjectCreation(Pair<Double, Double> s, Pair<Double, Double> e){
         boolean tripFound = false;
-        int searchLimit = 32;
         
-        while (!tripFound && searchLimit <= 32) {
+        while (!tripFound && searchLimitForTest <= 32) {
             BusConnection x;
-            System.out.println(searchLimit);
+            System.out.println(searchLimitForTest);
             try {
-                    x = new BusConnection(s, e);
+                    x = new BusConnection(s, e, 4);
 
-                    tripFound = x.findBestTrip(searchLimit);
+                    tripFound = x.findBestTrip(searchLimitForTest);
             } catch (SQLException e1) {
                     e1.printStackTrace();
             }
-            searchLimit *= 2;
+            searchLimitForTest *= 2;
         }
     }
 
     public static void recursive(int searchLimit, Pair<Double, Double> s, Pair<Double, Double> e) {
         try {
-            BusConnection x = new BusConnection(s, e);
+            BusConnection x = new BusConnection(s, e, 4);
             boolean tripFound = x.findBestTrip(searchLimit);
 
             if(tripFound){

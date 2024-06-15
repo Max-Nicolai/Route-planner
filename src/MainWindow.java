@@ -28,12 +28,19 @@ import java.util.ArrayList;
 public class MainWindow extends javax.swing.JFrame {
         static Time departureTime = Time.valueOf("12:00:00");
         static Time arrivalTime = Time.valueOf("12:00:00");
+        static BusConnection x;
 
         /**
          * Creates new form java
          */
         public MainWindow() {
                 initComponents();
+
+                try {
+                        x = new BusConnection(null, null, 4);
+                } catch (SQLException e) {
+                        e.printStackTrace();
+                }
         }
 
         /**
@@ -341,21 +348,31 @@ public class MainWindow extends javax.swing.JFrame {
         public static void busMode(Pair<Double, Double> s, Pair<Double, Double> e) {
                 // BusConnection.testObjectCreation(s, e);
 
-                boolean tripFound = false;
-                int searchLimit = 32;
+                // boolean tripFound = false;
+                int searchLimit = 4;
                 
-                while (!tripFound && searchLimit <= 32) {
-                        // BusConnection x;
-                        try {
-                                BusConnection x = new BusConnection(s, e);
-                                MapViewer.clearWaypoints();                        
+                // BusConnection x;
+                // try {
+                        // x = new BusConnection(s, e, searchLimit);
+                        x.testObjectCreation(s, e);                 
 
-                                tripFound = x.findBestTrip(searchLimit);
-                        } catch (SQLException e1) {
-                                e1.printStackTrace();
-                        }
-                        searchLimit *= 2;
-                }
+                // } catch (SQLException e1) {
+                //         e1.printStackTrace();
+                // }
+
+                
+                // while (!tripFound && searchLimit <= 32) {
+                //         // BusConnection x;
+                //         try {
+                //                 BusConnection x = new BusConnection(s, e);
+                //                 MapViewer.clearWaypoints();                        
+
+                //                 tripFound = x.findBestTrip();
+                //         } catch (SQLException e1) {
+                //                 e1.printStackTrace();
+                //         }
+                //         searchLimit *= 2;
+                // }
                 
         }
 
