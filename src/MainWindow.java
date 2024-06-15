@@ -346,20 +346,11 @@ public class MainWindow extends javax.swing.JFrame {
         }// </editor-fold>
 
         public static void busMode(Pair<Double, Double> s, Pair<Double, Double> e) {
-                // BusConnection.testObjectCreation(s, e);
-
-                // boolean tripFound = false;
-                int searchLimit = 4;
+                x.testObjectCreation(s, e);                 
                 
-                // BusConnection x;
-                // try {
-                        // x = new BusConnection(s, e, searchLimit);
-                        x.testObjectCreation(s, e);                 
-
-                // } catch (SQLException e1) {
-                //         e1.printStackTrace();
-                // }
-
+                // boolean tripFound = false;
+                // int searchLimit = 4;
+                        
                 
                 // while (!tripFound && searchLimit <= 32) {
                 //         // BusConnection x;

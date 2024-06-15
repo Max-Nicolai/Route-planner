@@ -299,15 +299,9 @@ public class BusConnection {
         Pair<Double, Double> e1 = new Pair<>(50.84616523, 5.687592983);
 
         BusConnection x = new BusConnection(s1, e1, 4);
-        // x.findBestTrip(30);
-        
-        // BusConnection x1 = new BusConnection(s1, e1);
-        // x1.findBestTrip(30);
 
-        
         for(int i = 0; i < 2; i++){
             x.testObjectCreation(s1, e1);
-            // recursive(2, s1, e1);
         }   
 
     }
@@ -327,21 +321,6 @@ public class BusConnection {
             }
             searchLimitForTest *= 2;
         }
-    }
-
-    public static void recursive(int searchLimit, Pair<Double, Double> s, Pair<Double, Double> e) {
-        try {
-            BusConnection x = new BusConnection(s, e, 4);
-            boolean tripFound = x.findBestTrip(searchLimit);
-
-            if(tripFound){
-                return;
-            } else{
-                recursive(searchLimit * 2, s, e);
-            }
-        } catch (SQLException e1) {
-            e1.printStackTrace();
-        }        
     }
 
     volatile static Pair<ArrayList<Pair<Double, Double>>, Double> startWalk;
