@@ -364,8 +364,11 @@ public class MainWindow extends javax.swing.JFrame {
                                 x.usedRoutes = new HashSet<>();
                                 x.isTooLate = isTooLate;
 
+
+                                /// bug appears if these two lines are commented
                                 x.endStopIds = new ArrayList<>();
                                 x.startStopIds = new ArrayList<>();
+
                                 x.distanceToEndStop = new HashMap<>();
                                 x.distanceToStartStop = new HashMap<>();
                                 x.routeToStartStop = new HashMap<>();
