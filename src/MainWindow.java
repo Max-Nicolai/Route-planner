@@ -338,15 +338,17 @@ public class MainWindow extends javax.swing.JFrame {
                 pack();
         }// </editor-fold>
 
-        public static void busMode(Pair<Double, Double> s, Pair<Double, Double> e, boolean isTooLate) {
+        public static void busMode(Pair<Double, Double> s, Pair<Double, Double> e) {
+                // BusConnection.testObjectCreation(s, e);
+
                 boolean tripFound = false;
-                int searchLimit = 4;
+                int searchLimit = 32;
                 
                 while (!tripFound && searchLimit <= 32) {
-                        BusConnection x;
+                        // BusConnection x;
                         try {
-                                x = new BusConnection(s, e);
-                                MapViewer.clearWaypoints();
+                                BusConnection x = new BusConnection(s, e);
+                                MapViewer.clearWaypoints();                        
 
                                 tripFound = x.findBestTrip(searchLimit);
                         } catch (SQLException e1) {
@@ -374,7 +376,7 @@ public class MainWindow extends javax.swing.JFrame {
                                 MapViewer.drawExactPath(coordinates0, coordinates1, 0);
                                 break;
                         case "Bus mode (closest distance)":
-                                busMode(s, e, false);
+                                busMode(s, e);
                                 break;
                         default:
                                 break;
