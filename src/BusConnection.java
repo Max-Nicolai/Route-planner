@@ -300,7 +300,7 @@ public class BusConnection {
 
         BusConnection x = new BusConnection(s1, e1, 4);
 
-        for(int i = 0; i < 2; i++){
+        for(int i = 0; i < 10; i++){
             x.testObjectCreation(s1, e1);
         }   
 
@@ -316,6 +316,10 @@ public class BusConnection {
                     x = new BusConnection(s, e, 4);
 
                     tripFound = x.findBestTrip(searchLimitForTest);
+                    
+                    if(tripFound){
+                        searchLimitForTest = 4;
+                    }
             } catch (SQLException e1) {
                     e1.printStackTrace();
             }
