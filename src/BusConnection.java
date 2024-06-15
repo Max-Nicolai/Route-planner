@@ -41,6 +41,7 @@ public class BusConnection {
     static HashMap<Integer, BusInfo> busInfo = new HashMap<>();
 
     static boolean isTooLate = false;
+    static boolean isTesting = false;
 
     public BusConnection()
             throws SQLException
@@ -159,8 +160,16 @@ public class BusConnection {
     void getAllAcceptedRoutes(ArrayList<Integer> busStops, HashSet<Integer> availableRoutes, boolean isStart)
             throws SQLException
     {
-        String startTime = TimeSelector.getStartingTime();
-        String endTime = TimeSelector.getEndingTime();
+        String startTime;
+        String endTime;
+
+        if(!isTesting){
+            startTime = TimeSelector.getStartingTime();
+            endTime = TimeSelector.getEndingTime();
+        } else{
+            startTime = "13:00:00";
+            endTime = "14:30:00";
+        }
 
         DateTimeFormatter formatter = DateTimeFormatter.ofPattern("HH:mm:ss");
         LocalTime startLocalTime = LocalTime.parse(startTime, formatter);
@@ -214,12 +223,15 @@ public class BusConnection {
 
     public static void main(String... args) throws SQLException
     {
+        isTesting = true;
+
         // Pair<Double, Double> s = new Pair<>(50.842615, 5.702866);
         // start coordinates
         Pair<Double, Double> s = new Pair<>(50.842150, 5.686080);
         // dest coordinates
         Pair<Double, Double> e = new Pair<>(50.837029, 5.712795);
         // 50.842150, 5.686080
+
         BusConnection x = new BusConnection();
         x.findBestTrip(4, s, e);
 
@@ -230,6 +242,9 @@ public class BusConnection {
 
     boolean findBestTrip(int searchLimit, Pair<Double, Double> startCoordinates, Pair<Double, Double> endCoordinates) throws SQLException
     {
+        startLocation = startCoordinates;
+        endLocation = endCoordinates;
+
         closestBusStops(startLocation.first, startLocation.second, searchLimit, startStopIds, distanceToStartStop);
         closestBusStops(endLocation.first, endLocation.second, searchLimit, endStopIds, distanceToEndStop);
         calculateRoutes();
@@ -435,8 +450,16 @@ public class BusConnection {
         {
 
             LocalTime departureTime = departureTimeSql.toLocalTime();
-            int startingHour = Integer.parseInt(TimeSelector.getStartingHour());
-            int startingMinute = Integer.parseInt(TimeSelector.getStartingMinute());
+            int startingHour;
+            int startingMinute;
+            
+            if(!isTesting){
+                startingHour = Integer.parseInt(TimeSelector.getStartingHour());
+                startingMinute = Integer.parseInt(TimeSelector.getStartingMinute());
+            } else{
+                startingHour = 13;
+                startingMinute = 0;
+            }
 
             // /////////////////////////////////////////////////////////////////////////////////////////////CHANGED 12 TO 10
             /////////////////////// if fixed time is 11, it doesn't reach the lower part of the function
