@@ -23,11 +23,13 @@ public class BusConnection {
     HashMap<Integer, Pair> stopToCoordinates = new HashMap<>();
     HashSet<Integer> usedRoutes = new HashSet<>();
 
-    // list of acceptable destination bus stops' ids
-    ArrayList<Integer> endStopIds = new ArrayList<>();
 
-    // list of acceptable start bus stops' ids
-    ArrayList<Integer> startStopIds = new ArrayList<>();
+
+    // list of acceptable start and destination bus stops' ids
+    ArrayList<Integer> startStopIds;
+    ArrayList<Integer> endStopIds;
+    // ArrayList<Integer> startStopIds = new ArrayList<>();
+    // ArrayList<Integer> endStopIds = new ArrayList<>();
 
     // distance from a destination bus stop to the destination point in meters
     HashMap<Integer, Integer> distanceToEndStop = new HashMap<>();
@@ -43,13 +45,19 @@ public class BusConnection {
     static boolean isTooLate = false;
     static boolean isTesting = false;
 
-    public BusConnection()
+    public BusConnection(Pair<Double, Double> startCoordinates, Pair<Double, Double> endCoordinates)
             throws SQLException
     {
+        startLocation = startCoordinates;
+        endLocation = endCoordinates;
+
+        startStopIds = new ArrayList<>();
+        endStopIds = new ArrayList<>();
+
         DriverManager.registerDriver(new com.mysql.cj.jdbc.Driver());
     }
 
-    void closestBusStops(double lat, double lon, int searchLimit, ArrayList<Integer> idList,
+    void closestBusStops(double lat, double lon, int searchLimit, boolean isStartIds,
                          HashMap<Integer, Integer> aerialDistanceToStop) throws SQLException
     {
         String query = "SELECT \n" +
@@ -87,7 +95,12 @@ public class BusConnection {
                 stopToCoordinates.put(stopId,
                         new Pair<Double, Double>(rs.getDouble("stop_lat"), rs.getDouble("stop_lon")));
 
-                idList.add(stopId);
+                if(isStartIds){
+                    startStopIds.add(stopId);
+                } else {
+                    endStopIds.add(stopId);
+                }
+        
                 aerialDistanceToStop.put(stopId, distance);
             }
         } catch (SQLException e)
@@ -95,6 +108,54 @@ public class BusConnection {
             e.printStackTrace();
         }
     }
+
+    // void closestBusStops(double lat, double lon, int searchLimit, ArrayList<Integer> idList,
+    //                      HashMap<Integer, Integer> aerialDistanceToStop) throws SQLException
+    // {
+    //     String query = "SELECT \n" +
+    //             "  stop_id,\n" +
+    //             "  stop_lat ,\n" +
+    //             "  stop_lon,\n" +
+    //             "  (\n" +
+    //             "    6371000 * 2 * acos( sqrt( \n" +
+    //             "      cos(radians( " + lat + ")) * cos(radians(stop_lat)) -- FIRST param IN radians your latitude\n" +
+    //             "      * cos(radians(stop_lon) - radians(" + lon + ")) -- SECOND PARAMETER in radians your longitude\n"
+    //             +
+    //             "      + sin(radians(" + lat + ")) * sin(radians(stop_lat)) -- FIRST param IN radians your latitude\n" +
+    //             "    ))\n" +
+    //             "  ) AS distance\n" +
+    //             "FROM\n" +
+    //             "  stops \n" +
+    //             "ORDER BY\n" +
+    //             "  distance\n" +
+    //             "LIMIT\n "
+    //             + searchLimit + ";";
+
+    //     DriverManager.registerDriver(new com.mysql.cj.jdbc.Driver());
+
+    //     try (
+    //             Connection conn = DriverManager.getConnection(URL, USER, PASSWORD);
+    //             PreparedStatement ps = conn.prepareStatement(query);
+    //             ResultSet rs = ps.executeQuery())
+    //     {
+    //         while (rs.next())
+    //         {
+    //             int stopId = rs.getInt("stop_id");
+    //             int distance = rs.getInt("distance");
+
+    //             // add the coordinates of the bus stops to the hashmap
+    //             stopToCoordinates.put(stopId,
+    //                     new Pair<Double, Double>(rs.getDouble("stop_lat"), rs.getDouble("stop_lon")));
+
+    //             idList.add(stopId);
+
+    //             aerialDistanceToStop.put(stopId, distance);
+    //         }
+    //     } catch (SQLException e)
+    //     {
+    //         e.printStackTrace();
+    //     }
+    // }
 
 
     void getRoutesFromStopId(int stopId, HashSet<Integer> routes, boolean isStart, String startTime, String endTime) throws SQLException
@@ -232,31 +293,21 @@ public class BusConnection {
         Pair<Double, Double> e = new Pair<>(50.837029, 5.712795);
         // 50.842150, 5.686080
 
-        BusConnection x = new BusConnection();
-        x.findBestTrip(4, s, e);
+        BusConnection x = new BusConnection(s, e);
+        x.findBestTrip(4);
 
     }
 
     volatile static Pair<ArrayList<Pair<Double, Double>>, Double> startWalk;
     volatile static Pair<ArrayList<Pair<Double, Double>>, Double> endWalk;
 
-    boolean findBestTrip(int searchLimit, Pair<Double, Double> startCoordinates, Pair<Double, Double> endCoordinates) throws SQLException
+    boolean findBestTrip(int searchLimit) throws SQLException
     {
-        startLocation = startCoordinates;
-        endLocation = endCoordinates;
 
-        closestBusStops(startLocation.first, startLocation.second, searchLimit, startStopIds, distanceToStartStop);
-        closestBusStops(endLocation.first, endLocation.second, searchLimit, endStopIds, distanceToEndStop);
+        closestBusStops(startLocation.first, startLocation.second, searchLimit, true, distanceToStartStop);
+        closestBusStops(endLocation.first, endLocation.second, searchLimit, false, distanceToEndStop);
         calculateRoutes();
 
-
-
-        ///////////////////////////////////////ADDED TWO ADDITIONAL CONDITIONS //////////////////////////////////////
-        // if (currBestTrip == null && searchLimit > 30)
-        // {
-        //     MainWindow.busMode(startCoordinates, endCoordinates, true);
-        // }   
-        // if currBestTrip is null return false - Failure Code
         if (currBestTrip == null)
         {
             return false;
