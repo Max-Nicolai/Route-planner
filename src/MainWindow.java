@@ -37,7 +37,7 @@ public class MainWindow extends javax.swing.JFrame {
                 initComponents();
 
                 try {
-                        x = new BusConnection(null, null, 4);
+                        x = new BusConnection(null, null, null, null, 4);
                 } catch (SQLException e) {
                         e.printStackTrace();
                 }
@@ -346,7 +346,11 @@ public class MainWindow extends javax.swing.JFrame {
         }// </editor-fold>
 
         public static void busMode(Pair<Double, Double> s, Pair<Double, Double> e) {
-                x.testObjectCreation(s, e);                 
+                // String startTime = "12:50:00";
+                String startTime = TimeSelector.getStartingTime();
+                String endTime = TimeSelector.getEndingTime();
+
+                x.createBusConnectionTest(s, e, startTime, endTime);                 
                 
                 // boolean tripFound = false;
                 // int searchLimit = 4;

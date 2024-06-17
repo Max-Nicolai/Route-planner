@@ -22,9 +22,11 @@ public class BusConnection {
     ArrayList<Trip> trips = new ArrayList<>();
     HashMap<Integer, Pair> stopToCoordinates = new HashMap<>();
     HashSet<Integer> usedRoutes = new HashSet<>();
+
     int searchLimitForTest = 4;
-
-
+    String startTime;
+    String endTime;
+    Time bestTripArrivalTime = Time.valueOf("12:00:00");
 
     // list of acceptable start and destination bus stops' ids
     public static ArrayList<Integer> startStopIds;
@@ -46,7 +48,7 @@ public class BusConnection {
     static boolean isTooLate = false;
     static boolean isTesting = false;
 
-    public BusConnection(Pair<Double, Double> startCoordinates, Pair<Double, Double> endCoordinates, int searchLimitForTest)
+    public BusConnection(Pair<Double, Double> startCoordinates, Pair<Double, Double> endCoordinates, String startTime, String endTime, int searchLimitForTest)
             throws SQLException
     {
         startLocation = startCoordinates;
@@ -56,9 +58,16 @@ public class BusConnection {
         startStopIds = new ArrayList<>();
         endStopIds = new ArrayList<>();
 
+        this.startTime = startTime;
+        this.endTime = endTime;
+
         DriverManager.registerDriver(new com.mysql.cj.jdbc.Driver());
     }
 
+    public Time getBestTripArrrivalTime(){
+        return bestTripArrivalTime;
+    }
+ 
     void closestBusStops(double lat, double lon, int searchLimit, boolean isStartIds,
                          HashMap<Integer, Integer> aerialDistanceToStop) throws SQLException
     {
@@ -110,55 +119,6 @@ public class BusConnection {
             e.printStackTrace();
         }
     }
-
-    // void closestBusStops(double lat, double lon, int searchLimit, ArrayList<Integer> idList,
-    //                      HashMap<Integer, Integer> aerialDistanceToStop) throws SQLException
-    // {
-    //     String query = "SELECT \n" +
-    //             "  stop_id,\n" +
-    //             "  stop_lat ,\n" +
-    //             "  stop_lon,\n" +
-    //             "  (\n" +
-    //             "    6371000 * 2 * acos( sqrt( \n" +
-    //             "      cos(radians( " + lat + ")) * cos(radians(stop_lat)) -- FIRST param IN radians your latitude\n" +
-    //             "      * cos(radians(stop_lon) - radians(" + lon + ")) -- SECOND PARAMETER in radians your longitude\n"
-    //             +
-    //             "      + sin(radians(" + lat + ")) * sin(radians(stop_lat)) -- FIRST param IN radians your latitude\n" +
-    //             "    ))\n" +
-    //             "  ) AS distance\n" +
-    //             "FROM\n" +
-    //             "  stops \n" +
-    //             "ORDER BY\n" +
-    //             "  distance\n" +
-    //             "LIMIT\n "
-    //             + searchLimit + ";";
-
-    //     DriverManager.registerDriver(new com.mysql.cj.jdbc.Driver());
-
-    //     try (
-    //             Connection conn = DriverManager.getConnection(URL, USER, PASSWORD);
-    //             PreparedStatement ps = conn.prepareStatement(query);
-    //             ResultSet rs = ps.executeQuery())
-    //     {
-    //         while (rs.next())
-    //         {
-    //             int stopId = rs.getInt("stop_id");
-    //             int distance = rs.getInt("distance");
-
-    //             // add the coordinates of the bus stops to the hashmap
-    //             stopToCoordinates.put(stopId,
-    //                     new Pair<Double, Double>(rs.getDouble("stop_lat"), rs.getDouble("stop_lon")));
-
-    //             idList.add(stopId);
-
-    //             aerialDistanceToStop.put(stopId, distance);
-    //         }
-    //     } catch (SQLException e)
-    //     {
-    //         e.printStackTrace();
-    //     }
-    // }
-
 
     void getRoutesFromStopId(int stopId, HashSet<Integer> routes, boolean isStart, String startTime, String endTime) throws SQLException
     {
@@ -223,16 +183,10 @@ public class BusConnection {
     void getAllAcceptedRoutes(ArrayList<Integer> busStops, HashSet<Integer> availableRoutes, boolean isStart)
             throws SQLException
     {
-        String startTime;
-        String endTime;
-
-        if(!isTesting){
-            startTime = TimeSelector.getStartingTime();
-            endTime = TimeSelector.getEndingTime();
-        } else{
-            startTime = "13:00:00";
-            endTime = "14:30:00";
-        }
+        // if(isTesting){
+        //     startTime = "13:00:00";
+        //     endTime = "14:30:00";
+        // }
 
         DateTimeFormatter formatter = DateTimeFormatter.ofPattern("HH:mm:ss");
         LocalTime startLocalTime = LocalTime.parse(startTime, formatter);
@@ -298,22 +252,50 @@ public class BusConnection {
         Pair<Double, Double> s1 = new Pair<>(50.87289896, 5.724601474);
         Pair<Double, Double> e1 = new Pair<>(50.84616523, 5.687592983);
 
-        BusConnection x = new BusConnection(s1, e1, 4);
+        String startTimeTest = "13:00:00";
+        String endTimeTest = "14:00:00";
 
-        for(int i = 0; i < 10; i++){
-            x.testObjectCreation(s1, e1);
+        BusConnection x = new BusConnection(null, null, null, null, 4);
+
+        for(int i = 0; i < 2; i++){
+            BusConnection y = x.createBusConnection(s1, e1, startTimeTest, endTimeTest);
+            System.out.println(y.getBestTripArrrivalTime());
         }   
+    }
+    
+    public BusConnection createBusConnection(Pair<Double, Double> s, Pair<Double, Double> e, String startTime, String endTime){
+        boolean tripFound = false;
+        BusConnection res = null;
+        
+        while (!tripFound && searchLimitForTest <= 32) {
+            BusConnection x;
+            System.out.println(searchLimitForTest);
+            try {
+                    x = new BusConnection(s, e, startTime, endTime, 4);
 
+                    tripFound = x.findBestTrip(searchLimitForTest);
+                    
+                    if(tripFound){
+                        searchLimitForTest = 4;
+                        res = x;
+                    }
+            } catch (SQLException e1) {
+                    e1.printStackTrace();
+            }
+            searchLimitForTest *= 2;
+        }
+
+        return res;
     }
 
-    public void testObjectCreation(Pair<Double, Double> s, Pair<Double, Double> e){
+    public void createBusConnectionTest(Pair<Double, Double> s, Pair<Double, Double> e, String startTime, String endTime){
         boolean tripFound = false;
         
         while (!tripFound && searchLimitForTest <= 32) {
             BusConnection x;
             System.out.println(searchLimitForTest);
             try {
-                    x = new BusConnection(s, e, 4);
+                    x = new BusConnection(s, e, startTime, endTime, 4);
 
                     tripFound = x.findBestTrip(searchLimitForTest);
                     
@@ -394,6 +376,8 @@ public class BusConnection {
 
         MainWindow.departureTime = currBestTrip.departureTimeSql;
         MainWindow.arrivalTime = currBestTrip.arrivalTimeSql;
+        bestTripArrivalTime = currBestTrip.arrivalTimeSql;
+
         // if valid trip exists return true - Success code
         return true;
     }
@@ -529,16 +513,18 @@ public class BusConnection {
         {
 
             LocalTime departureTime = departureTimeSql.toLocalTime();
-            int startingHour;
-            int startingMinute;
-            
-            if(!isTesting){
-                startingHour = Integer.parseInt(TimeSelector.getStartingHour());
-                startingMinute = Integer.parseInt(TimeSelector.getStartingMinute());
-            } else{
-                startingHour = 13;
-                startingMinute = 0;
-            }
+
+            String[] timeParts = startTime.split(":");
+            int startingHour = Integer.parseInt(timeParts[0]);
+            int startingMinute = Integer.parseInt(timeParts[1]);
+
+            // if(!isTesting){
+                // startingHour = Integer.parseInt(TimeSelector.getStartingHour());
+                // startingMinute = Integer.parseInt(TimeSelector.getStartingMinute());
+            // } else{
+            //     startingHour = 13;
+            //     startingMinute = 0;
+            // }
 
             // /////////////////////////////////////////////////////////////////////////////////////////////CHANGED 12 TO 10
             /////////////////////// if fixed time is 11, it doesn't reach the lower part of the function
