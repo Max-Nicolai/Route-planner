@@ -5,7 +5,10 @@
     "include": [
       "lib/**/*.jar",
       "/Users/maxnicolai/Documents/Project 1-2/jar_files/commons-logging-1.1.3.jar",
-      "/Users/maxnicolai/Documents/Project 1-2/jar_files/jxmapviewer2-2.5.jar"
+      "/Users/maxnicolai/Documents/Project 1-2/jar_files/jxmapviewer2-2.5.jar",
+      "/Users/maxnicolai/Downloads/jackson-annotations-2.17.1.jar",
+      "/Users/maxnicolai/Downloads/jackson-core-2.17.1.jar",
+      "/Users/maxnicolai/Downloads/jackson-databind-2.17.1.jar"
     ],
     "exclude": [
       "lib/junit-4.13.2.jar",
