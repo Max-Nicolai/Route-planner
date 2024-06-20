@@ -6,6 +6,15 @@ Transitor app allows to calculate the distance between any two postcode within M
 
 In order to launch the program go to [MainWindow.java](src\MainWindow.java) and run it.
 
+## How to add .env file to store database credentials
+
+- create file called ".env" in the root directory of the project
+- use the template below and insert your credentials
+
+DB_URL="jdbc:mysql://localhost:3306/DATABASE_NAME" 
+DB_USER="root"
+DB_PASSWORD="123"
+
 ## How to set up the project if you are using IntelliJ
 
 - go to the `lib` folder in the root directory of the project
