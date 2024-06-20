@@ -55,39 +55,8 @@ public class ExactPathCalculator {
             return;
         }
 
-        // deprecated code, connects nodes by their radius
 
-        // for (int i = 0; i < clusters.size(); i++) {
-        //     for (int j = 0; j < clusters.get(i).size(); j++) {
-        //         // if (nodeAssignment.get(clusters.get(i).get(j).id).size() == 1) continue;
-        //         ArrayList<Pair<Node, Double>> adj = new ArrayList<>();
-        //         for (int k = 0; k < clusters.get(i).size(); k++) {
-        //             if (clusters.get(i).get(j) == clusters.get(i).get(k))
-        //                 continue;
-
-        //             // Double distance = 6378160 * 2 * Math.asin(
-        //             //         Math.sqrt(
-        //             //                 Math.pow(Math.sin(Math.toRadians(
-        //             //                         (clusters.get(i).get(j).location.lat - clusters.get(i).get(k).location.lat)
-        //             //                                 / 2)),
-        //             //                         2) +
-        //             //                         Math.cos(Math.toRadians(clusters.get(i).get(j).location.lat))
-        //             //                                 * Math.cos(Math.toRadians(clusters.get(i).get(k).location.lat)) *
-        //             //                                 Math.pow(
-        //             //                                         Math.sin(Math.toRadians((clusters.get(i).get(j).location.lon
-        //             //                                                 - clusters.get(i).get(k).location.lon) / 2)),
-        //             //                                         2)));
-
-        //             Double distance = calculateDistance(clusters.get(i).get(j).location, clusters.get(i).get(k).location);
-
-        //             if (distance > 150D)
-        //                 continue;
-        //             adj.add(new Pair<>(clusters.get(i).get(k), distance));
-        //         }
-        //         clusters.get(i).get(j).adjList.addAll(adj);
-        //     }
-        // }
-
+        // links nodes in sequential order
         for (int i = 0; i < clusters.size(); i++) {
             for (int j = 0; j < clusters.get(i).size(); j++) {
                 ArrayList<Pair<Node, Double>> adj = new ArrayList<>();
@@ -111,7 +80,26 @@ public class ExactPathCalculator {
                 clusters.get(i).get(j).adjList.addAll(adj);
             }
         }
+    }
 
+    public void linkNodesByRadiusDeprecated(ArrayList<ArrayList<Node>> clusters){
+        for (int i = 0; i < clusters.size(); i++) {
+            for (int j = 0; j < clusters.get(i).size(); j++) {
+                // if (nodeAssignment.get(clusters.get(i).get(j).id).size() == 1) continue;
+                ArrayList<Pair<Node, Double>> adj = new ArrayList<>();
+                for (int k = 0; k < clusters.get(i).size(); k++) {
+                    if (clusters.get(i).get(j) == clusters.get(i).get(k))
+                        continue;
+
+                    Double distance = calculateDistance(clusters.get(i).get(j).location, clusters.get(i).get(k).location);
+
+                    if (distance > 150D)
+                        continue;
+                    adj.add(new Pair<>(clusters.get(i).get(k), distance));
+                }
+                clusters.get(i).get(j).adjList.addAll(adj);
+            }
+        }
     }
 
     public double calculateDistance(Geometry loc0, Geometry loc1){
