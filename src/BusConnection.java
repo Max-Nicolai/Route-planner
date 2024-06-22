@@ -624,6 +624,7 @@ public class BusConnection
                 + "Details:<br/>"
                 + "Departure time: " + adjustedDepartureTime + "<br/><br/>"
                 + "&#128694&nbsp;&nbsp;&nbsp; " + Math.round(startWalk2.second) + " meters<br/><br/>"
+                + transferdispay(currBestTrip) 
                 + "&#128652&nbsp;&nbsp;&nbsp;" + busInfo.get(currBestTrip.tripId).busNumber + ", " + busInfo.get(currBestTrip.tripId).headsign + "<br/><br/>"
                 + "&#128339&nbsp;&nbsp;&nbsp;" + currBestTrip.cost + " min<br/><br/>"
                 + "&#128694&nbsp;&nbsp;&nbsp; " + Math.round(endWalk2.second) + " meters<br/><br/>"
@@ -633,6 +634,13 @@ public class BusConnection
         return detailsText;
     }
 
+    private static String transferdispay(Trip trip) {
+        if (trip.transfer != null) {
+            return "&#128652&nbsp;&nbsp;&nbsp;" + currBestTrip.transfer.busNumber + ", " + currBestTrip.transfer.headSign + "<br/><br/>" +
+                "&#128694&nbsp;&nbsp;&nbsp; " + currBestTrip.transfer.cost + " meters<br/><br/>";
+        }
+        return "";
+    }
     class Trip
     {
         int startId;
