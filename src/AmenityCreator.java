@@ -133,9 +133,9 @@ class AmenityCreator {
         retailAndShoppingCounts.put("florist", 7);
         retailAndShoppingCounts.put("stationery", 2);
         retailAndShoppingCounts.put("tobaco", 1);
-        retailAndShoppingCounts.put("storage_rental", 233);
+        retailAndShoppingCounts.put("storage_rental", 1);
         retailAndShoppingCounts.put("mall", 1);
-        retailAndShoppingCounts.put("drugs_paraphernalia", 233);
+        retailAndShoppingCounts.put("drugs_paraphernalia", 1);
         retailAndShoppingCounts.put("vacant", 8);
         retailAndShoppingCounts.put("hifi", 1);
         retailAndShoppingCounts.put("fabric", 1);
@@ -232,5 +232,18 @@ class AmenityCreator {
             }
         }
         return result;
+    }
+    public static Map<String, Integer> countAmenitiesByCategory() {
+        Map<String, Integer> categoryCounts = new HashMap<>();
+        for (Amenity amenity : amenities) {
+            String category = amenity.getCategory();
+            categoryCounts.put(category, categoryCounts.getOrDefault(category, 0) + 1);
+        }
+        return categoryCounts;
+    }
+    public static void main(String[] args) {
+        createAllAmenities();
+        Map<String, Integer> counts = countAmenitiesByCategory();
+        System.out.println(counts);
     }
 }
