@@ -1,20 +1,28 @@
-public class Amenity {
+public class Amenity
+{
     private String type;
     private int count;
     private String category;
 
-    public Amenity(String type, String category, int count) {
+    public Amenity(String type, String category, int count)
+    {
         this.type = type;
         this.category = category;
-        this. count = count;
+        this.count = count;
     }
-    public String getType() {
+
+    public String getType()
+    {
         return type;
     }
-    public String getCategory() {
+
+    public String getCategory()
+    {
         return category;
     }
-    public int count() {
+
+    public int count()
+    {
         return count;
     }
 }

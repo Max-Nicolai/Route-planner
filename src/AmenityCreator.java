@@ -3,10 +3,12 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-class AmenityCreator {
+class AmenityCreator
+{
     private static List<Amenity> amenities = new ArrayList<>();
 
-    public static void createAllAmenities() {
+    public static void createAllAmenities()
+    {
         createEssentialServices();
         createFoodAndDrink();
         createRetailAndShopping();
@@ -14,7 +16,8 @@ class AmenityCreator {
         createFinanceAndBusiness();
     }
 
-    private static void createEssentialServices() {
+    private static void createEssentialServices()
+    {
         Map<String, Integer> essentialServicesCounts = new HashMap<>();
         essentialServicesCounts.put("parking", 35);
         essentialServicesCounts.put("college", 2);
@@ -64,7 +67,8 @@ class AmenityCreator {
         createAmenities(essentialServicesCounts, "Essential Services");
     }
 
-    private static void createFoodAndDrink() {
+    private static void createFoodAndDrink()
+    {
         Map<String, Integer> foodAndDrinkCounts = new HashMap<>();
         foodAndDrinkCounts.put("drinking_water", 16);
         foodAndDrinkCounts.put("restaurant", 186);
@@ -89,7 +93,8 @@ class AmenityCreator {
         createAmenities(foodAndDrinkCounts, "Food and Drink");
     }
 
-    private static void createRetailAndShopping() {
+    private static void createRetailAndShopping()
+    {
         Map<String, Integer> retailAndShoppingCounts = new HashMap<>();
         retailAndShoppingCounts.put("variety_store", 5);
         retailAndShoppingCounts.put("bag", 5);
@@ -169,7 +174,8 @@ class AmenityCreator {
         createAmenities(retailAndShoppingCounts, "Retail and Shopping");
     }
 
-    private static void createEntertainmentAndLeisure() {
+    private static void createEntertainmentAndLeisure()
+    {
         Map<String, Integer> entertainmentAndLeisureCounts = new HashMap<>();
         entertainmentAndLeisureCounts.put("fountain", 9);
         entertainmentAndLeisureCounts.put("theatre", 5);
@@ -200,7 +206,8 @@ class AmenityCreator {
         createAmenities(entertainmentAndLeisureCounts, "Entertainment and Leisure");
     }
 
-    private static void createFinanceAndBusiness() {
+    private static void createFinanceAndBusiness()
+    {
         Map<String, Integer> financeAndBusinessCounts = new HashMap<>();
         financeAndBusinessCounts.put("bank", 8);
         financeAndBusinessCounts.put("atm", 18);
@@ -211,8 +218,10 @@ class AmenityCreator {
         createAmenities(financeAndBusinessCounts, "Finance and Business");
     }
 
-    private static void createAmenities(Map<String, Integer> counts, String category) {
-        for (Map.Entry<String, Integer> entry : counts.entrySet()) {
+    private static void createAmenities(Map<String, Integer> counts, String category)
+    {
+        for (Map.Entry<String, Integer> entry : counts.entrySet())
+        {
             String type = entry.getKey();
             int count = entry.getValue();
             Amenity amenity = new Amenity(type, category, count);
@@ -220,14 +229,18 @@ class AmenityCreator {
         }
     }
 
-    public static List<Amenity> getAllAmenities() {
+    public static List<Amenity> getAllAmenities()
+    {
         return new ArrayList<>(amenities);
     }
 
-    public List<Amenity> getAmenitiesByCategory(String category) {
+    public List<Amenity> getAmenitiesByCategory(String category)
+    {
         List<Amenity> result = new ArrayList<>();
-        for (Amenity amenity : amenities) {
-            if (amenity.getCategory().equals(category)) {
+        for (Amenity amenity : amenities)
+        {
+            if (amenity.getCategory().equals(category))
+            {
                 result.add(amenity);
             }
         }
