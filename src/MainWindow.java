@@ -218,7 +218,7 @@ public class MainWindow extends javax.swing.JFrame {
                 informationLabel.setBackground(new java.awt.Color(10, 10, 10));
                 informationLabel.setFont(new java.awt.Font("Segoe UI", 1, 24)); // NOI18N
                 informationLabel.setForeground(new java.awt.Color(242, 242, 242));
-                informationLabel.setText("Dist:");
+                informationLabel.setText("Deperture at:");
                 informationLabel.setVerticalAlignment(javax.swing.SwingConstants.TOP);
                 informationLabel.setAutoscrolls(true);
                 informationLabel.setHorizontalTextPosition(javax.swing.SwingConstants.LEFT);
