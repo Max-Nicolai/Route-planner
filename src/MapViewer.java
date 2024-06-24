@@ -116,7 +116,8 @@ public class MapViewer {
 
         WaypointPainter<Waypoint> waypointPainter = new WaypointPainter<>();
         waypointPainter.setWaypoints(waypoints);
-        waypointPainter.setRenderer(new LabeledWaypointRenderer());
+        WaypointRenderer<Waypoint> defaultRenderer = new DefaultWaypointRenderer();
+        waypointPainter.setRenderer(new LabeledWaypointRenderer(defaultRenderer));
 
         // Create a new list of waypoints for this segment
         List<GeoPosition> newWaypoints = Arrays.asList(waypoint1, waypoint2);
