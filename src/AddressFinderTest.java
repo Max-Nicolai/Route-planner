@@ -10,7 +10,7 @@ public class AddressFinderTest {
 
     @Before
     public void setUp() {
-        String filePath = "postal_codes.csv"; // Adjust the file path as needed
+        String filePath = "resources/MassZipLatLon.csv";
         addressFinder = new AddressFinder(filePath);
     }
 

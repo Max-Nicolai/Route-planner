@@ -121,8 +121,8 @@ public class MainWindow extends javax.swing.JFrame {
                         }
                 });
 
-                firstPostcodeField.setText("6222AM");
-                secondPostcodeField.setText("6211LJ");
+                firstPostcodeField.setText("6212GK");
+                secondPostcodeField.setText("6229TB");
 
                 mode_combo.setModel(new javax.swing.DefaultComboBoxModel<>(
                                 new String[] { "Bus mode (closest distance)", "Exact path mode", }));
@@ -426,6 +426,7 @@ public class MainWindow extends javax.swing.JFrame {
                                         " <br>Bus arrival time: " + arrivalTime.toString() +
                                         " </html>";
                         informationLabel.setText(labelText);
+                        
                         try {
                                 DetailsLabel.setText(BusConnection.getTripDetails(BusConnection.currBestTrip, BusConnection.busInfo, BusConnection.startWalk, BusConnection.endWalk));
                                 
@@ -433,6 +434,7 @@ public class MainWindow extends javax.swing.JFrame {
                                 JOptionPane.showMessageDialog(null, "Could not find a trip, if time is late, try setting it over midnight",
                                 "Error", JOptionPane.WARNING_MESSAGE);
                         }
+
                         // Assuming currBestTrip, busInfo, startWalk, and endWalk are already defined and populated objects
                 } else {
                         String labelText = "<html>Distance: " + formattedDistance +
