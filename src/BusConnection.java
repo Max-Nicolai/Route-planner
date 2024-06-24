@@ -8,6 +8,8 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.stream.Collectors;
 
+import javax.swing.JOptionPane;
+
 import io.github.cdimascio.dotenv.Dotenv;
 
 public class BusConnection
@@ -215,11 +217,6 @@ public class BusConnection
     void getAllAcceptedRoutes(ArrayList<Integer> busStops, HashSet<Integer> availableRoutes, int isStart)
             throws SQLException
     {
-        // if(isTesting){
-        //     startTime = "13:00:00";
-        //     endTime = "14:30:00";
-        // }
-
         DateTimeFormatter formatter = DateTimeFormatter.ofPattern("HH:mm:ss");
         LocalTime startLocalTime = LocalTime.parse(startTime, formatter);
         LocalTime thresholdTime = LocalTime.parse("05:00:00", formatter);
@@ -228,7 +225,7 @@ public class BusConnection
         if (startLocalTime.isBefore(thresholdTime))
         {
             startTime = "05:00:00";
-            endTime = "06:00:00";
+            endTime = "06:30:00";
         }
         if (startLocalTime.isAfter(lateTime))
         {
@@ -461,7 +458,14 @@ public class BusConnection
     {
         closestBusStops(startLocation.first, startLocation.second, searchLimit, true, distanceToStartStop);
         closestBusStops(endLocation.first, endLocation.second, searchLimit, false, distanceToEndStop);
+
         calculateRoutes();
+        // try {
+        // } catch (Exception e) {
+        //     e.printStackTrace();
+        //     JOptionPane.showMessageDialog(null, "Could not find a trip, if time is late, try setting it over midnight",
+        //                         "Error", JOptionPane.WARNING_MESSAGE);
+        // }
 
         if (currBestTrip == null)
         {
