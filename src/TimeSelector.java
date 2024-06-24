@@ -15,7 +15,7 @@ public class TimeSelector extends JFrame {
 
     public static JPanel createTimeSelectorPanel() {
         JPanel timeSelectorPanel = new JPanel();
-        timeSelectorPanel.setLayout(new GridLayout(2, 2, 5, 5)); // 2 rows, 2 columns, 5px padding
+        timeSelectorPanel.setLayout(new GridLayout(1, 2, 5, 5)); // 2 rows, 2 columns, 5px padding
         timeSelectorPanel.setBackground(new java.awt.Color(10, 10, 10));
     
         // Start time selectors
