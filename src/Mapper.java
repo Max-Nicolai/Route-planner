@@ -1,7 +1,12 @@
 import org.jxmapviewer.JXMapViewer;
+import org.jxmapviewer.OSMTileFactoryInfo;
+import org.jxmapviewer.input.PanMouseInputListener;
+import org.jxmapviewer.input.ZoomMouseWheelListenerCenter;
+import org.jxmapviewer.painter.CompoundPainter;
+import org.jxmapviewer.painter.Painter;
 import org.jxmapviewer.viewer.DefaultTileFactory;
+import org.jxmapviewer.viewer.DefaultWaypoint;
 import org.jxmapviewer.viewer.GeoPosition;
-import org.jxmapviewer.viewer.TileFactoryInfo;
 import org.jxmapviewer.viewer.Waypoint;
 import org.jxmapviewer.viewer.WaypointPainter;
 import org.apache.commons.csv.CSVFormat;
@@ -9,6 +14,7 @@ import org.apache.commons.csv.CSVParser;
 import org.apache.commons.csv.CSVRecord;
 
 import javax.swing.*;
+import javax.swing.event.MouseInputListener;
 import java.awt.*;
 import java.awt.geom.Point2D;
 import java.io.FileReader;
@@ -18,6 +24,36 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 public class Mapper {
+    public static void main(String[] args) {
+        SwingUtilities.invokeLater(() -> {
+            JFrame frame = new JFrame("Heatmap Example");
+            frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+            frame.setSize(800, 600);
+
+            // Load data
+            String geoDataPath = "resources/MassZipLatLon.csv";
+            String categoryDataPath = "resources/Percentile_Ranked_Data.csv";
+
+            Map<String, GeoPosition> geoData = loadGeoData(geoDataPath);
+            System.out.println("Geo Data Loaded: " + geoData.size() + " entries.");
+            List<CategoryData> categoryDataList = loadCategoryData(categoryDataPath);
+            System.out.println("Category Data Loaded: " + categoryDataList.size() + " entries.");
+
+            // Initialize MapViewer
+            MapViewer mapViewer = new MapViewer();
+            JPanel mapPanel = mapViewer.initializeMap();
+            
+            // Create heatmaps for each category
+            for (String category : new String[]{"Essential Services", "Food and Drink", "Entertainment and Leisure", "Finance and Business", "Retail and Shopping"}) {
+                System.out.println("Creating heatmap for category: " + category);
+                createHeatmap(mapViewer.mapViewer, geoData, categoryDataList, category);
+            }
+
+            frame.add(mapPanel);
+            frame.setVisible(true);
+        });
+    }
+
     private static Map<String, GeoPosition> loadGeoData(String filePath) {
         Map<String, GeoPosition> geoData = new HashMap<>();
         try (FileReader reader = new FileReader(filePath);
@@ -69,54 +105,6 @@ public class Mapper {
         }
     }
 
-    public static void main(String[] args) {
-        SwingUtilities.invokeLater(() -> {
-            JFrame frame = new JFrame("Heatmap Example");
-            frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-            frame.setSize(800, 600);
-
-            // Load data
-            String geoDataPath = "resources/MassZipLatLon.csv";
-            String categoryDataPath = "resources/Percentile_Ranked_Data.csv";
-
-            Map<String, GeoPosition> geoData = loadGeoData(geoDataPath);
-            System.out.println("Geo Data Loaded: " + geoData.size() + " entries.");
-            List<CategoryData> categoryDataList = loadCategoryData(categoryDataPath);
-            System.out.println("Category Data Loaded: " + categoryDataList.size() + " entries.");
-
-            // Create a JXMapViewer instance
-            JXMapViewer mapViewer = new JXMapViewer();
-
-            // Set the tile factory (OpenStreetMap)
-            TileFactoryInfo info = new TileFactoryInfo(1, 15, 17,
-                    256, true, true,
-                    "https://tile.openstreetmap.org",
-                    "x", "y", "z") {
-                @Override
-                public String getTileUrl(int x, int y, int zoom) {
-                    return this.baseURL + "/" + zoom + "/" + x + "/" + y + ".png";
-                }
-            };
-
-            DefaultTileFactory tileFactory = new DefaultTileFactory(info);
-            mapViewer.setTileFactory(tileFactory);
-
-            // Set the initial zoom and center position
-            mapViewer.setZoom(4);
-            mapViewer.setAddressLocation(new GeoPosition(50.8503, 5.6908)); // Maastricht coordinates
-            System.out.println("Map Centered at Maastricht coordinates.");
-
-            // Create heatmaps for each category
-            for (String category : new String[]{"Essential Services", "Food and Drink", "Entertainment and Leisure", "Finance and Business", "Retail and Shopping"}) {
-                System.out.println("Creating heatmap for category: " + category);
-                createHeatmap(mapViewer, geoData, categoryDataList, category);
-            }
-
-            frame.add(new JScrollPane(mapViewer));
-            frame.setVisible(true);
-        });
-    }
-
     private static void createHeatmap(JXMapViewer mapViewer, Map<String, GeoPosition> geoData, List<CategoryData> categoryDataList, String category) {
         List<GeoPosition> geoPositions = new ArrayList<>();
         List<Integer> scores = new ArrayList<>();
@@ -129,9 +117,6 @@ public class Mapper {
             }
         }
 
-    //    System.out.println("GeoPositions size for category " + category + ": " + geoPositions.size());
-    //    System.out.println("Scores size for category " + category + ": " + scores.size());
-
         // Normalize scores
         int maxScore = scores.stream().max(Integer::compareTo).orElse(1);
         List<Double> normalizedScores = scores.stream().map(score -> score / (double) maxScore).collect(Collectors.toList());
@@ -141,8 +126,6 @@ public class Mapper {
         for (int i = 0; i < geoPositions.size(); i++) {
             waypoints.add(new HeatmapWaypoint(geoPositions.get(i), normalizedScores.get(i)));
         }
-
-     //   System.out.println("Waypoints size for category " + category + ": " + waypoints.size());
 
         // Create a waypoint painter
         HeatmapWaypointPainter painter = new HeatmapWaypointPainter(waypoints);
