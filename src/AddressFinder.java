@@ -5,8 +5,7 @@ import java.io.InputStreamReader;
 import java.io.OutputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
-import java.util.HashMap;
-import java.util.Map;
+import java.util.*;
 import javax.swing.JOptionPane;
 
 import com.google.gson.Gson;
@@ -127,6 +126,44 @@ public class AddressFinder {
                 response.append(responseLine.trim());
             }
             return response.toString();
+        }
+    }
+
+    static public void main(String... args) throws InterruptedException
+    {
+//        AddressFinder finder = new AddressFinder("resources/MassZipLatLon.csv");
+//        String[] x = finder.findLatLngByPostalCode("6211AD");
+//        System.out.println(Arrays.toString(x));
+        String prefix = "62";
+        Vector<String[]> coords = new Vector<>();
+        for (int k = 1; k < 2; k++)
+        {
+            for (int l = 1; l < 2; l++)
+            {
+                for (int i = 0; i < 1; i++)
+                {
+                    char firstChar = (char) ('A' + i);
+
+                    for (int j = 0; j < 3; j++)
+                    {
+                        char secondChar = (char) ('A' + j);
+                        String postCode = prefix + k + l + firstChar + secondChar;
+                        //System.out.println(postCode);
+
+                        AddressFinder finder = new AddressFinder("resources/MassZipLatLon.csv");
+                        String[] x = finder.findLatLngByPostalCode(postCode);
+                        if (!Objects.equals(x[0], "Latitude not found"))
+                        {
+                            String[] res = new String[]{postCode, x[0], x[1]};
+                            coords.add(res);
+                        }
+                    }
+                }
+            }
+        }
+        for (int i = 0; i < coords.size(); i++)
+        {
+            System.out.println(Arrays.toString(coords.get(i)));
         }
     }
 }
