@@ -212,23 +212,26 @@ public class BusConnection
     void getAllAcceptedRoutes(ArrayList<Integer> busStops, HashSet<Integer> availableRoutes, int isStart)
             throws SQLException
     {
-        // if(isTesting){
-        //     startTime = "13:00:00";
-        //     endTime = "14:30:00";
-        // }
-
         DateTimeFormatter formatter = DateTimeFormatter.ofPattern("HH:mm:ss");
         LocalTime startLocalTime = LocalTime.parse(startTime, formatter);
         LocalTime thresholdTime = LocalTime.parse("05:00:00", formatter);
-        LocalTime lateTime = LocalTime.parse("21:59:59", formatter);
+        LocalTime ten = LocalTime.parse("21:59:59", formatter);
+
+        LocalTime eleven = LocalTime.parse("23:15:00", formatter);
+        String startTimeTemp = startTime;
 
         if (startLocalTime.isBefore(thresholdTime))
         {
             startTime = "05:00:00";
-            endTime = "06:00:00";
+            endTime = "06:30:00";
         }
-        if (startLocalTime.isAfter(lateTime))
+        if (startLocalTime.isAfter(ten))
         {
+            endTime = "23:59:59";
+        }
+        if (startLocalTime.isAfter(eleven))
+        {
+            startTime = "05:00:00";
             endTime = "23:59:59";
         }
 

@@ -218,32 +218,12 @@ public class MainWindow extends javax.swing.JFrame {
                 informationLabel.setBackground(new java.awt.Color(10, 10, 10));
                 informationLabel.setFont(new java.awt.Font("Segoe UI", 1, 24)); // NOI18N
                 informationLabel.setForeground(new java.awt.Color(242, 242, 242));
-                informationLabel.setText("Deperture at:");
+                informationLabel.setText("Departure at:");
                 informationLabel.setVerticalAlignment(javax.swing.SwingConstants.TOP);
                 informationLabel.setAutoscrolls(true);
                 informationLabel.setHorizontalTextPosition(javax.swing.SwingConstants.LEFT);
 
-                // javax.swing.GroupLayout jPanel3Layout = new javax.swing.GroupLayout(jPanel3);
-                // jPanel3.setLayout(jPanel3Layout);
-                // jPanel3Layout.setHorizontalGroup(
-                //                 jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                //                                 .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, jPanel3Layout
-                //                                                 .createSequentialGroup()
-                //                                                 .addContainerGap()
-                //                                                 // .addComponent(informationLabel,javax.swing.GroupLayout.DEFAULT_SIZE,351, Short.MAX_VALUE)
-                //                                                 .addComponent(TimeSelector.createTimeSelectorPanel(), javax.swing.GroupLayout.DEFAULT_SIZE,351, Short.MAX_VALUE)
-                //                                                 .addContainerGap()));
-                // jPanel3Layout.setVerticalGroup(
-                //                 jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                //                                 .addGroup(jPanel3Layout.createSequentialGroup()
-                //                                                 .addContainerGap()
-                //                                                 // .addComponent(informationLabel, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                //                                                 .addComponent(TimeSelector.createTimeSelectorPanel(), javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                //                                                 .addContainerGap()));
-                
-                
                 //////////////////////////////////////////////////////////////////////////////////////////////
-
                 
                 JPanel timeSelectorPanel = TimeSelector.createTimeSelectorPanel();
 
@@ -347,6 +327,13 @@ public class MainWindow extends javax.swing.JFrame {
 
         public static void busMode(Pair<Double, Double> s, Pair<Double, Double> e) {
                 // String startTime = "12:50:00";
+
+                try {
+                        x = new BusConnection(null, null, null, null, 4);
+                } catch (SQLException ex) {
+                        ex.printStackTrace();
+                }
+
                 String startTime = TimeSelector.getStartingTime();
                 String endTime = TimeSelector.getEndingTime();
 
@@ -376,8 +363,6 @@ public class MainWindow extends javax.swing.JFrame {
                                 break;
                 }
 
-                //////////////////////////////////// UNCOMMENTED THIS //////////////////////////////////////
-                // MapViewer.clearWaypoints();
 
                 // calculate and display the distance between two points
                 double distance = DistanceCalculator.calculateDistance(
