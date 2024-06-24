@@ -351,24 +351,6 @@ public class MainWindow extends javax.swing.JFrame {
                 String endTime = TimeSelector.getEndingTime();
 
                 x.createBusConnectionTest(s, e, startTime, endTime);                 
-                
-                // boolean tripFound = false;
-                // int searchLimit = 4;
-                        
-                
-                // while (!tripFound && searchLimit <= 32) {
-                //         // BusConnection x;
-                //         try {
-                //                 BusConnection x = new BusConnection(s, e);
-                //                 MapViewer.clearWaypoints();                        
-
-                //                 tripFound = x.findBestTrip();
-                //         } catch (SQLException e1) {
-                //                 e1.printStackTrace();
-                //         }
-                //         searchLimit *= 2;
-                // }
-                
         }
 
         private void submitButtonActionPerformed(java.awt.event.ActionEvent evt) {

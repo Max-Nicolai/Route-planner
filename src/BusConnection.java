@@ -49,9 +49,6 @@ public class BusConnection
     HashMap<Integer, Trip> stopToTransfer = new HashMap<>();
     HashMap<Integer, Trip> tripToTransfer = new HashMap<>();
 
-    static boolean isTooLate = false;
-    static boolean isTesting = false;
-
     public BusConnection(Pair<Double, Double> startCoordinates, Pair<Double, Double> endCoordinates, String startTime, String endTime, int searchLimitForTest)
             throws SQLException
     {
@@ -241,14 +238,7 @@ public class BusConnection
                 .map(String::valueOf)
                 .collect(Collectors.joining(", "));
 
-        if (isTooLate)
-        {
-            getRoutesFromStopId(busStopsList, availableRoutes, isStart, "01:00:00", "07:00:00");
-        }
-        else
-        {
-            getRoutesFromStopId(busStopsList, availableRoutes, isStart, startTime, endTime);
-        }
+        getRoutesFromStopId(busStopsList, availableRoutes, isStart, startTime, endTime);
     }
 
     void calculateRoutes() throws SQLException
@@ -373,8 +363,6 @@ public class BusConnection
 
     public static void main(String... args) throws SQLException
     {
-        isTesting = true;
-
         // Pair<Double, Double> s = new Pair<>(50.842615, 5.702866);
         // start coordinates
         Pair<Double, Double> s = new Pair<>(50.842150, 5.686080);
@@ -508,10 +496,6 @@ public class BusConnection
         displayPath(startWalk.first, true, true, false, true, 0, true);
         getTripPathAndDisplay(currBestTrip);
         displayPath(endWalk.first, false, true, true, false, 2, true);
-
-        // displayPath(startWalk.first, true, true, 0, true);
-        // getTripPathAndDisplay();
-        // displayPath(endWalk.first, false, true, 2, true);
 
         System.out.println("The trip takes: " + currBestTrip.cost + " min");
 
@@ -677,17 +661,6 @@ public class BusConnection
             int startingHour = Integer.parseInt(timeParts[0]);
             int startingMinute = Integer.parseInt(timeParts[1]);
 
-            // if(!isTesting){
-            // startingHour = Integer.parseInt(TimeSelector.getStartingHour());
-            // startingMinute = Integer.parseInt(TimeSelector.getStartingMinute());
-            // } else{
-            //     startingHour = 13;
-            //     startingMinute = 0;
-            // }
-
-            // /////////////////////////////////////////////////////////////////////////////////////////////CHANGED 12 TO 10
-            /////////////////////// if fixed time is 11, it doesn't reach the lower part of the function
-            ////////////////////// if fixed time is 10, it reaches it but current best trip is still null at the end
             LocalTime fixedTime;
             if (transfer != null)
             {
@@ -698,11 +671,6 @@ public class BusConnection
             {
                 fixedTime = LocalTime.of(startingHour,
                         (int) Math.ceil(((double) distanceToStartStop.get(startId) / 3600D) * 60D));
-                if (isTooLate)
-                {
-                    fixedTime = LocalTime.of(1,
-                            (int) Math.ceil(((double) distanceToStartStop.get(startId) / 3600D) * 60D));
-                }
             }
 
 
@@ -718,13 +686,9 @@ public class BusConnection
             }
 
             LocalTime arrivalTime = arrivalTimeSql.toLocalTime();
-            // System.out.println("Arrival time: " + arrivalTime + " Fixed time: " + fixedTime);
-            // /////////////////////////////////////////////////////////////////////////////////////////////CHANGED 12 TO 10
+
             fixedTime = LocalTime.of(startingHour, startingMinute);
-            if (isTooLate)
-            {
-                fixedTime = LocalTime.of(1, 0);
-            }
+
             Duration duration = Duration.between(fixedTime, arrivalTime);
 
             //don't calculate distance to the destination while calculating transfer's cost
