@@ -37,9 +37,9 @@ public class MainWindow extends javax.swing.JFrame {
                 initComponents();
 
                 try {
-                        x = new BusConnection();               
-                } catch (Exception e) {
-                        // TODO: handle exception
+                        x = new BusConnection(null, null, null, null, 4);
+                } catch (SQLException e) {
+                        e.printStackTrace();
                 }
         }
 
@@ -345,46 +345,29 @@ public class MainWindow extends javax.swing.JFrame {
                 pack();
         }// </editor-fold>
 
-        public static void busMode(Pair<Double, Double> s, Pair<Double, Double> e, boolean isTooLate) {
-                boolean tripFound = false;
-                int searchLimit = 4;
-                while (!tripFound && searchLimit <= 32) {
-                        // BusConnection x;
-                        try {
-                                // x = new BusConnection(s, e);
-                                // x = new BusConnection();
-                                // MapViewer.clearWaypoints();
+        public static void busMode(Pair<Double, Double> s, Pair<Double, Double> e) {
+                // String startTime = "12:50:00";
+                String startTime = TimeSelector.getStartingTime();
+                String endTime = TimeSelector.getEndingTime();
 
-                                x.startLocation = s;
-                                x.endLocation = e;
-                                x.currBestTrip = null;
-                                x.pathCoordinates = new ArrayList<>();
-                                x.trips = new ArrayList<>();
-                                x.stopToCoordinates = new HashMap<>();
-                                x.usedRoutes = new HashSet<>();
-                                x.isTooLate = isTooLate;
+                x.createBusConnectionTest(s, e, startTime, endTime);                 
+                
+                // boolean tripFound = false;
+                // int searchLimit = 4;
+                        
+                
+                // while (!tripFound && searchLimit <= 32) {
+                //         // BusConnection x;
+                //         try {
+                //                 BusConnection x = new BusConnection(s, e);
+                //                 MapViewer.clearWaypoints();                        
 
-
-                                /// bug appears if these two lines are commented
-                                x.endStopIds = new ArrayList<>();
-                                x.startStopIds = new ArrayList<>();
-
-                                x.distanceToEndStop = new HashMap<>();
-                                x.distanceToStartStop = new HashMap<>();
-                                x.routeToStartStop = new HashMap<>();
-                                x.routeToEndStop = new HashMap<>();
-                                x.routeToTrip = new HashMap<>();
-                                x.possibleTrips = new ArrayList<>();
-                                x.busInfo = new HashMap<>();
-
-
-
-                                tripFound = x.findBestTrip(searchLimit, s, e);
-                        } catch (SQLException e1) {
-                                e1.printStackTrace();
-                        }
-                        searchLimit *= 2;
-                }
+                //                 tripFound = x.findBestTrip();
+                //         } catch (SQLException e1) {
+                //                 e1.printStackTrace();
+                //         }
+                //         searchLimit *= 2;
+                // }
                 
         }
 
@@ -405,7 +388,7 @@ public class MainWindow extends javax.swing.JFrame {
                                 MapViewer.drawExactPath(coordinates0, coordinates1, 0);
                                 break;
                         case "Bus mode (closest distance)":
-                                busMode(s, e, false);
+                                busMode(s, e);
                                 break;
                         default:
                                 break;
