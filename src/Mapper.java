@@ -24,6 +24,19 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 public class Mapper {
+    private static Map<String, GeoPosition> geoData;
+    private static List<CategoryData> categoryDataList;
+    private static MapViewer mapViewer;
+    private static Map<String, HeatmapWaypointPainter> heatmapPainters = new HashMap<>();
+    private static HeatmapWaypointPainter totalHeatmapPainter;
+    private static String[] categories = {
+            "Essential Services", 
+            "Food and Drink", 
+            "Entertainment and Leisure", 
+            "Finance and Business", 
+            "Retail and Shopping"
+    };
+
     public static void main(String[] args) {
         SwingUtilities.invokeLater(() -> {
             JFrame frame = new JFrame("Heatmap Example");
@@ -34,23 +47,43 @@ public class Mapper {
             String geoDataPath = "resources/MassZipLatLon.csv";
             String categoryDataPath = "resources/Percentile_Ranked_Data.csv";
 
-            Map<String, GeoPosition> geoData = loadGeoData(geoDataPath);
+            geoData = loadGeoData(geoDataPath);
             System.out.println("Geo Data Loaded: " + geoData.size() + " entries.");
-            List<CategoryData> categoryDataList = loadCategoryData(categoryDataPath);
+            categoryDataList = loadCategoryData(categoryDataPath);
             System.out.println("Category Data Loaded: " + categoryDataList.size() + " entries.");
 
             // Initialize MapViewer
-            MapViewer mapViewer = new MapViewer();
+            mapViewer = new MapViewer();
             JPanel mapPanel = mapViewer.initializeMap();
-            
+
             // Create heatmaps for each category
-            for (String category : new String[]{"Essential Services", "Food and Drink", "Entertainment and Leisure", "Finance and Business", "Retail and Shopping"}) {
+            for (String category : categories) {
                 System.out.println("Creating heatmap for category: " + category);
-                createHeatmap(mapViewer.mapViewer, geoData, categoryDataList, category);
+                HeatmapWaypointPainter painter = createHeatmap(mapViewer.mapViewer, geoData, categoryDataList, category);
+                heatmapPainters.put(category, painter);
             }
 
-            frame.add(mapPanel);
+            // Create total heatmap
+            totalHeatmapPainter = createTotalHeatmap(mapViewer.mapViewer, geoData, categoryDataList);
+            heatmapPainters.put("Total Score", totalHeatmapPainter);
+
+            // Create JComboBox for category selection
+            JComboBox<String> categoryComboBox = new JComboBox<>(categories);
+            categoryComboBox.addItem("Total Score"); // Add total score option
+            categoryComboBox.addActionListener(e -> {
+                String selectedCategory = (String) categoryComboBox.getSelectedItem();
+                System.out.println("Selected category: " + selectedCategory);
+                mapViewer.mapViewer.setOverlayPainter(heatmapPainters.get(selectedCategory));
+            });
+
+            // Add components to frame
+            frame.setLayout(new BorderLayout());
+            frame.add(categoryComboBox, BorderLayout.NORTH);
+            frame.add(mapPanel, BorderLayout.CENTER);
             frame.setVisible(true);
+
+            // Set initial heatmap
+            categoryComboBox.setSelectedIndex(0);
         });
     }
 
@@ -105,7 +138,7 @@ public class Mapper {
         }
     }
 
-    private static void createHeatmap(JXMapViewer mapViewer, Map<String, GeoPosition> geoData, List<CategoryData> categoryDataList, String category) {
+    private static HeatmapWaypointPainter createHeatmap(JXMapViewer mapViewer, Map<String, GeoPosition> geoData, List<CategoryData> categoryDataList, String category) {
         List<GeoPosition> geoPositions = new ArrayList<>();
         List<Integer> scores = new ArrayList<>();
 
@@ -128,8 +161,30 @@ public class Mapper {
         }
 
         // Create a waypoint painter
-        HeatmapWaypointPainter painter = new HeatmapWaypointPainter(waypoints);
-        mapViewer.setOverlayPainter(painter);
+        return new HeatmapWaypointPainter(waypoints);
+    }
+
+    private static HeatmapWaypointPainter createTotalHeatmap(JXMapViewer mapViewer, Map<String, GeoPosition> geoData, List<CategoryData> categoryDataList) {
+        Map<GeoPosition, Double> totalScores = new HashMap<>();
+
+        // Aggregate scores for each geo position
+        for (CategoryData data : categoryDataList) {
+            GeoPosition position = geoData.get(data.getPostalCode());
+            if (position != null) {
+                double currentScore = totalScores.getOrDefault(position, 0.0);
+                double categoryScore = (double) data.getTotalScore();
+                totalScores.put(position, currentScore + categoryScore);
+            }
+        }
+
+        // Normalize total scores
+        double maxTotalScore = totalScores.values().stream().max(Double::compareTo).orElse(1.0);
+        Set<HeatmapWaypoint> totalWaypoints = totalScores.entrySet().stream()
+                .map(entry -> new HeatmapWaypoint(entry.getKey(), entry.getValue() / maxTotalScore))
+                .collect(Collectors.toSet());
+
+        // Create a waypoint painter for total heatmap
+        return new HeatmapWaypointPainter(totalWaypoints);
     }
 }
 
@@ -168,43 +223,53 @@ class CategoryData {
             case "Retail and Shopping":
                 return retailAndShopping;
             default:
-                throw new IllegalArgumentException("Unknown category: " + category);
+                return 0;
         }
+    }
+
+    public int getTotalScore() {
+        return essentialServices + foodAndDrink + entertainmentAndLeisure + financeAndBusiness + retailAndShopping;
     }
 }
 
-// Custom waypoint class for heatmap points
+// Custom waypoint class for heatmap visualization
 class HeatmapWaypoint implements Waypoint {
-    private final GeoPosition position;
+    private final GeoPosition geoPosition;
     private final double normalizedScore;
 
-    public HeatmapWaypoint(GeoPosition position, double normalizedScore) {
-        this.position = position;
+    public HeatmapWaypoint(GeoPosition geoPosition, double normalizedScore) {
+        this.geoPosition = geoPosition;
         this.normalizedScore = normalizedScore;
     }
 
-    public GeoPosition getPosition() {
-        return position;
+    public GeoPosition getGeoPosition() {
+        return geoPosition;
     }
 
     public double getNormalizedScore() {
         return normalizedScore;
     }
+
+    @Override
+    public GeoPosition getPosition() {
+        // TODO Auto-generated method stub
+        throw new UnsupportedOperationException("Unimplemented method 'getPosition'");
+    }
 }
 
-// Custom painter for heatmap waypoints
-class HeatmapWaypointPainter extends WaypointPainter<HeatmapWaypoint> {
+// Custom waypoint painter for heatmap visualization
+class HeatmapWaypointPainter implements Painter<JXMapViewer> {
+    private final Set<HeatmapWaypoint> waypoints;
+
     public HeatmapWaypointPainter(Set<HeatmapWaypoint> waypoints) {
-        super();
-        setWaypoints(waypoints);
+        this.waypoints = waypoints;
     }
 
     @Override
-    protected void doPaint(Graphics2D g, JXMapViewer map, int width, int height) {
-        for (HeatmapWaypoint waypoint : getWaypoints()) {
-            Point2D point = map.getTileFactory().geoToPixel(waypoint.getPosition(), map.getZoom());
-            Rectangle rect = map.getViewportBounds();
-
+    public void paint(Graphics2D g, JXMapViewer map, int w, int h) {
+        Rectangle rect = map.getViewportBounds();
+        for (HeatmapWaypoint waypoint : waypoints) {
+            Point2D point = map.getTileFactory().geoToPixel(waypoint.getGeoPosition(), map.getZoom());
             int x = (int) (point.getX() - rect.getX());
             int y = (int) (point.getY() - rect.getY());
 
