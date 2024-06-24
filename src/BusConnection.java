@@ -8,8 +8,6 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.stream.Collectors;
 
-import javax.swing.JOptionPane;
-
 import io.github.cdimascio.dotenv.Dotenv;
 
 public class BusConnection
@@ -217,6 +215,11 @@ public class BusConnection
     void getAllAcceptedRoutes(ArrayList<Integer> busStops, HashSet<Integer> availableRoutes, int isStart)
             throws SQLException
     {
+        // if(isTesting){
+        //     startTime = "13:00:00";
+        //     endTime = "14:30:00";
+        // }
+
         DateTimeFormatter formatter = DateTimeFormatter.ofPattern("HH:mm:ss");
         LocalTime startLocalTime = LocalTime.parse(startTime, formatter);
         LocalTime thresholdTime = LocalTime.parse("05:00:00", formatter);
@@ -225,7 +228,7 @@ public class BusConnection
         if (startLocalTime.isBefore(thresholdTime))
         {
             startTime = "05:00:00";
-            endTime = "06:30:00";
+            endTime = "06:00:00";
         }
         if (startLocalTime.isAfter(lateTime))
         {
@@ -458,14 +461,7 @@ public class BusConnection
     {
         closestBusStops(startLocation.first, startLocation.second, searchLimit, true, distanceToStartStop);
         closestBusStops(endLocation.first, endLocation.second, searchLimit, false, distanceToEndStop);
-
         calculateRoutes();
-        // try {
-        // } catch (Exception e) {
-        //     e.printStackTrace();
-        //     JOptionPane.showMessageDialog(null, "Could not find a trip, if time is late, try setting it over midnight",
-        //                         "Error", JOptionPane.WARNING_MESSAGE);
-        // }
 
         if (currBestTrip == null)
         {
@@ -509,9 +505,9 @@ public class BusConnection
         currBestTrip.cost += (int) Math.ceil((exactWalkingDistance / 5000D) * 60D);
 
 
-        displayPath(startWalk.first, true, true, 0, true);
+        displayPath(startWalk.first, true, true, false, true, 0, true);
         getTripPathAndDisplay(currBestTrip);
-        displayPath(endWalk.first, false, true, 2, true);
+        displayPath(endWalk.first, false, true, true, false, 2, true);
 
         // displayPath(startWalk.first, true, true, 0, true);
         // getTripPathAndDisplay();
@@ -588,11 +584,11 @@ public class BusConnection
             }
         }
 
-        displayPath(pathCoordinates, true, true, 1, false);
+        displayPath(pathCoordinates, true, true, true, true, 1, false);
     }
 
 
-    void displayPath(ArrayList<Pair<Double, Double>> coords, boolean showStart, boolean showStop, int color, boolean isStroked)
+    void displayPath(ArrayList<Pair<Double, Double>> coords, boolean showStart, boolean showStop, boolean isBusStop1, boolean isBusStop2, int color, boolean isStroked)
     {
         for (int i = 0; i < coords.size() - 1; i++)
         {
@@ -605,7 +601,7 @@ public class BusConnection
                     coords.get(i).first,
                     coords.get(i).second,
                     coords.get(i + 1).first,
-                    coords.get(i + 1).second, isFirstIndex, isLastIndex, color, isStroked);
+                    coords.get(i + 1).second, isFirstIndex, isLastIndex, isBusStop1, isBusStop2, color, isStroked);
 
         }
     }
@@ -613,56 +609,30 @@ public class BusConnection
     public static String getTripDetails(Trip currBestTrip, HashMap<Integer, BusInfo> busInfo, Pair<ArrayList<Pair<Double, Double>>, Double> startWalk2, Pair<ArrayList<Pair<Double, Double>>, Double> endWalk2)
     {
         // Calculate the adjusted departure time by subtracting the walking time
-        LocalTime departureTime = DepartureTime(currBestTrip);
-        int walkingTimeToBus = walkTo(startWalk2.second);
+        LocalTime departureTime = currBestTrip.departureTimeSql.toLocalTime();
+        int walkingTimeToBus = (int) Math.ceil(startWalk2.second / 80.0); // Assuming an average walking speed of 80 meters per minute
         LocalTime adjustedDepartureTime = departureTime.minusMinutes(walkingTimeToBus);
-        
+
         // Calculate the arrival time by adding the trip cost to the adjusted departure time
-        LocalTime arrivalTime = currBestTrip.arrivalTimeSql.toLocalTime().plusMinutes(walkTo(endWalk2.second));
-        int tripCost = (int) Duration.between(adjustedDepartureTime, arrivalTime).toMinutes();
+        LocalTime arrivalTime = adjustedDepartureTime.plusMinutes(currBestTrip.cost);
+
         // Format the arrival time
-        DateTimeFormatter timeFormatter = DateTimeFormatter.ofPattern("HH:mm");
+        DateTimeFormatter timeFormatter = DateTimeFormatter.ofPattern("HH:mm:ss");
         String formattedArrivalTime = arrivalTime.format(timeFormatter);
 
         String detailsText = "<html>"
                 + "Details:<br/>"
                 + "Departure time: " + adjustedDepartureTime + "<br/><br/>"
-                + "&#128694&nbsp;&nbsp;&nbsp; " + Math.round(startWalk2.second) + " meters<br/><br/>"//Walk distance to the station
-                + transferdispay(currBestTrip) //Transfer acts as the first bus if exist
-                + "Bus Departure:" + currBestTrip.departureTimeSql.toLocalTime() + "<br/>"//Bus Deperture
-                + "&#128652&nbsp;&nbsp;&nbsp;" + busInfo.get(currBestTrip.tripId).busNumber + ":" + busInfo.get(currBestTrip.tripId).headsign + "<br/>"//Bus information
-                + "Bus Arrival:" + currBestTrip.arrivalTimeSql.toLocalTime().toString() + "<br/><br/>" //Bus Arrival
-                + "&#128694&nbsp;&nbsp;&nbsp; " + Math.round(endWalk2.second) + " meters<br/><br/>" //Walk from station to final destination
-                + "Arrival time: " + formattedArrivalTime + "<br/><br/>" //Final arrival time
-                + "&#128339&nbsp;&nbsp;&nbsp;" + tripCost + " min<br/>" //Whole Trip Duration          
+                + "&#128694&nbsp;&nbsp;&nbsp; " + Math.round(startWalk2.second) + " meters<br/><br/>"
+                + "&#128652&nbsp;&nbsp;&nbsp;" + busInfo.get(currBestTrip.tripId).busNumber + ", " + busInfo.get(currBestTrip.tripId).headsign + "<br/><br/>"
+                + "&#128339&nbsp;&nbsp;&nbsp;" + currBestTrip.cost + " min<br/><br/>"
+                + "&#128694&nbsp;&nbsp;&nbsp; " + Math.round(endWalk2.second) + " meters<br/><br/>"
+                + "Arrival time: " + formattedArrivalTime
                 + "</html>";
 
         return detailsText;
     }
-    private static int walkTo(double distance) {
-        return (int) Math.ceil(distance / 80.0); // Assuming an average walking speed of 80 meters per minute
-    }
-    private static LocalTime DepartureTime(Trip trip) {
-        if (trip.transfer != null) {
-            return currBestTrip.transfer.departureTimeSql.toLocalTime();
-         }
-        return currBestTrip.departureTimeSql.toLocalTime();
-    }
-    private static LocalTime ArrivalTime(Trip trip) {
-        if (trip.transfer != null) {
-            return currBestTrip.transfer.arrivalTimeSql.toLocalTime();
-         }
-        return currBestTrip.arrivalTimeSql.toLocalTime();
-    }
-    private static String transferdispay(Trip trip) {
-        if (trip.transfer != null) {
-            return
-               "Bus Departure:" + currBestTrip.transfer.departureTimeSql.toLocalTime().toString() + "<br/>"// Bus Departure
-                + "&#128652&nbsp;&nbsp;&nbsp;" + currBestTrip.transfer.busNumber + ", " + currBestTrip.transfer.headSign + "<br/>"//Transit Bus information
-                + "Bus Arrival:" + currBestTrip.transfer.arrivalTimeSql.toLocalTime().toString() + "<br/><br/>";// Bus Arrival
-        }
-        return "";
-    }
+
     class Trip
     {
         int startId;

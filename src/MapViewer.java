@@ -4,15 +4,12 @@ import org.jxmapviewer.input.PanMouseInputListener;
 import org.jxmapviewer.input.ZoomMouseWheelListenerCenter;
 import org.jxmapviewer.painter.CompoundPainter;
 import org.jxmapviewer.painter.Painter;
-import org.jxmapviewer.viewer.DefaultTileFactory;
-import org.jxmapviewer.viewer.DefaultWaypoint;
-import org.jxmapviewer.viewer.GeoPosition;
-import org.jxmapviewer.viewer.Waypoint;
-import org.jxmapviewer.viewer.WaypointPainter;
+import org.jxmapviewer.viewer.*;
 
 import javax.swing.*;
 import javax.swing.event.MouseInputListener;
 import java.awt.*;
+import java.awt.geom.Path2D;
 import java.awt.geom.Point2D;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -49,7 +46,7 @@ public class MapViewer {
             mapPanel.setLayout(new BorderLayout());
             mapPanel.add(mapViewer, BorderLayout.CENTER);
         });
-        
+
         return mapPanel;
     }
 
@@ -58,13 +55,13 @@ public class MapViewer {
         private List<GeoPosition> track;
         private Color color;
         private Stroke stroke;
-    
+
         public RoadPainter(List<GeoPosition> track, Color color, Stroke stroke) {
             this.track = track;
             this.color = color;
             this.stroke = stroke;
         }
-    
+
         @Override
         public void paint(Graphics2D g, JXMapViewer map, int w, int h) {
             g = (Graphics2D) g.create();
@@ -75,7 +72,7 @@ public class MapViewer {
             drawTrack(g, map);
             g.dispose();
         }
-    
+
         // Draws the line between waypoints
         private void drawTrack(Graphics2D g, JXMapViewer map) {
             int lastX = 0;
@@ -93,66 +90,76 @@ public class MapViewer {
             }
         }
     }
-    
+
 
     public static void drawPath(double lat1, double lon1, double lat2, double lon2, boolean isFirstIndex,
-                            boolean isLastIndex, int color, boolean dashed) {
+                                boolean isLastIndex, boolean isBusStop1, boolean isBusStop2, int color, boolean dashed) {
 
-    GeoPosition waypoint1 = new GeoPosition(lat1, lon1);
-    GeoPosition waypoint2 = new GeoPosition(lat2, lon2);
-    if (isFirstIndex) {
-        waypoints.add(new DefaultWaypoint(waypoint1));
+        GeoPosition waypoint1 = new GeoPosition(lat1, lon1);
+        GeoPosition waypoint2 = new GeoPosition(lat2, lon2);
+
+        if (isFirstIndex) {
+            if (isBusStop1) {
+                waypoints.add(new LabeledWaypoint(waypoint1, "B", Color.BLUE)); // Bus stop
+            } else {
+                waypoints.add(new LabeledDefaultWaypoint(waypoint1, "S")); // Start point with label "S"
+            }
+        }
+
+        if (isLastIndex) {
+            if (isBusStop2) {
+                waypoints.add(new LabeledWaypoint(waypoint2, "B", Color.BLUE)); // Bus stop
+            } else {
+                waypoints.add(new LabeledDefaultWaypoint(waypoint2, "E")); // End point with label "E"
+            }
+        }
+
+        WaypointPainter<Waypoint> waypointPainter = new WaypointPainter<>();
+        waypointPainter.setWaypoints(waypoints);
+        waypointPainter.setRenderer(new LabeledWaypointRenderer());
+
+        // Create a new list of waypoints for this segment
+        List<GeoPosition> newWaypoints = Arrays.asList(waypoint1, waypoint2);
+
+        // stroke for solid or dashed lines
+        Stroke stroke;
+        if (dashed) {
+            float[] dashPattern = {10, 13}; // 10 pixels on, 13 pixels off
+            stroke = new BasicStroke(2, BasicStroke.CAP_BUTT, BasicStroke.JOIN_MITER, 10, dashPattern, 0);
+        } else {
+            stroke = new BasicStroke(2); // Solid line
+        }
+
+        // Create a new RoadPainter for this segment
+        RoadPainter roadPainter;
+        if (color == 0) {
+            roadPainter = new RoadPainter(newWaypoints, Color.GREEN, stroke);
+        } else if (color == 1) {
+            roadPainter = new RoadPainter(newWaypoints, Color.BLUE, stroke);
+        } else {
+            roadPainter = new RoadPainter(newWaypoints, Color.MAGENTA, stroke);
+        }
+
+        // Add the new RoadPainter to the list
+        roadPainters.add(roadPainter);
+
+        // Create a CompoundPainter with all RoadPainters
+        List<Painter<JXMapViewer>> painters = new ArrayList<>(roadPainters);
+        painters.add(waypointPainter);
+        CompoundPainter<JXMapViewer> compoundPainter = new CompoundPainter<>(painters);
+        mapViewer.setOverlayPainter(compoundPainter);
+
+        // Center the map to be in between the two points
+        double middleLat = (lat1 + lat2) / 2;
+        double middleLong = (lon1 + lon2) / 2;
+        GeoPosition middlepoint = new GeoPosition(middleLat, middleLong);
+        mapViewer.setAddressLocation(middlepoint);
     }
-    if (isLastIndex) {
-        waypoints.add(new DefaultWaypoint(waypoint2));
-    }
-
-    WaypointPainter<Waypoint> waypointPainter = new WaypointPainter<>();
-    waypointPainter.setWaypoints(waypoints);
-
-    // Create a new list of waypoints for this segment
-    List<GeoPosition> newWaypoints = Arrays.asList(waypoint1, waypoint2);
-
-    // stroke for solid or dashed lines
-    Stroke stroke;
-    if (dashed) {
-        float[] dashPattern = {10, 13}; // 10 pixels on, 13 pixels off
-        stroke = new BasicStroke(2, BasicStroke.CAP_BUTT, BasicStroke.JOIN_MITER, 10, dashPattern, 0);
-    } else {
-        stroke = new BasicStroke(2); // Solid line
-    }
-
-    // Create a new RoadPainter for this segment
-    RoadPainter roadPainter;
-    if (color == 0) {
-        roadPainter = new RoadPainter(newWaypoints, Color.MAGENTA, stroke);
-    } else if (color == 1) {
-        roadPainter = new RoadPainter(newWaypoints, Color.BLUE, stroke);
-    } else {
-        roadPainter = new RoadPainter(newWaypoints, Color.RED, stroke);
-    }
-
-    // Add the new RoadPainter to the list
-    roadPainters.add(roadPainter);
-
-    // Create a CompoundPainter with all RoadPainters
-    List<Painter<JXMapViewer>> painters = new ArrayList<>(roadPainters);
-    painters.add(waypointPainter);
-    CompoundPainter<JXMapViewer> compoundPainter = new CompoundPainter<>(painters);
-    mapViewer.setOverlayPainter(compoundPainter);
-
-    // Center the map to be in between the two points
-    double middleLat = (lat1 + lat2) / 2;
-    double middleLong = (lon1 + lon2) / 2;
-    GeoPosition middlepoint = new GeoPosition(middleLat, middleLong);
-    mapViewer.setAddressLocation(middlepoint);
-}
-
 
     // Overloaded method for float parameters
     public static void drawPath(float lat1, float lon1, float lat2, float lon2, boolean isFirstIndex,
-                                boolean isLastIndex, int color, boolean isStroked) {
-        drawPath((double) lat1, (double) lon1, (double) lat2, (double) lon2, isFirstIndex, isLastIndex, color, isStroked);
+                                boolean isLastIndex, boolean isBusStop1, boolean isBusStop2, int color, boolean isStroked) {
+        drawPath((double) lat1, (double) lon1, (double) lat2, (double) lon2, isFirstIndex, isLastIndex, isBusStop1, isBusStop2, color, isStroked);
     }
 
     // Draws path between two points
@@ -160,7 +167,7 @@ public class MapViewer {
         MapViewer.drawPath(DistanceCalculator.getlat1(),
                 DistanceCalculator.getlon1(),
                 DistanceCalculator.getlat2(),
-                DistanceCalculator.getlon2(), true, true, 1, false); // not a walking path
+                DistanceCalculator.getlon2(), true, true, false, false, 1, false); // not a walking path
     }
 
     // Draws path between multiple points
@@ -180,7 +187,7 @@ public class MapViewer {
                     res.first.get(i).first,
                     res.first.get(i).second,
                     res.first.get(i + 1).first,
-                    res.first.get(i + 1).second, isFirstIndex, isLastIndex, color, false);
+                    res.first.get(i + 1).second, isFirstIndex, isLastIndex, false, false, color, false);
         }
     }
 
