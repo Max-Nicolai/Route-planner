@@ -15,6 +15,10 @@ DB_URL="jdbc:mysql://localhost:3306/DATABASE_NAME"
 DB_USER="root"
 DB_PASSWORD="123"
 
+## How to see the socio-econimic accessibility map 
+
+Go to src\Mapper.java and run this file to see the accessibility map of Maastricht.
+
 ## How to set up the project if you are using IntelliJ
 
 - go to the `lib` folder in the root directory of the project
