@@ -417,11 +417,6 @@ public class MainWindow extends javax.swing.JFrame {
                                         " mins</html>";
                         informationLabel.setText(labelText);
                 }
-                
-
-                System.out.println(distance);
-                System.out.println(minsToWalk);
-                System.out.println(minsToBike);
         }
 
         private void mode_comboActionPerformed(java.awt.event.ActionEvent evt) {
@@ -484,13 +479,6 @@ public class MainWindow extends javax.swing.JFrame {
                                 new MainWindow().setVisible(true);
                         }
                 });
-
-                // Pair<Double, Double> s = new Pair<>(50.842150, 5.686080);
-                // dest coordinates
-                // Pair<Double, Double> e = new Pair<>(50.837029, 5.712795);
-                // 50.842150, 5.686080
-                // BusConnection x = new BusConnection(s, e);
-                // x.findBestTrip();
         }
 
         // Variables declaration - do not modify

@@ -449,7 +449,6 @@ public class BusConnection
         {
             return false;
         }
-        System.out.println("Arrival Time: " + currBestTrip.arrivalTimeSql.toLocalTime());
 
         // stopToCoordinates doesn't have keys of currBestTrip startId and endId
         ////////////////////////////////////////////////////////////////////////////////////////
@@ -487,12 +486,7 @@ public class BusConnection
         getTripPathAndDisplay(currBestTrip);
         displayPath(endWalk.first, false, true, true, false, 3, true);
 
-        System.out.println("The trip takes: " + currBestTrip.cost + " min");
-
-        System.out.println("Trip's id: " + currBestTrip.tripId);
-        System.out.println("Starting bus stop's id: " + currBestTrip.startId);
-        System.out.println("Destination bus stop's id: " + currBestTrip.endId);
-
+        System.out.println("The trip's cost: " + currBestTrip.cost + " min");
         System.out.println("Bus Number: " + busInfo.get(currBestTrip.tripId).busNumber);
         System.out.println("Bus Headsign: " + busInfo.get(currBestTrip.tripId).headsign);
         System.out.println("Walking distance: " + (startWalk.second + endWalk.second));
@@ -681,7 +675,7 @@ public class BusConnection
             else
             {
                 fixedTime = LocalTime.of(startingHour,
-                        (int) Math.ceil(((double) distanceToStartStop.get(startId) / 3600D) * 60D));
+                        (int) Math.ceil(((double) distanceToStartStop.get(startId) / 4000D) * 60D));
             }
 
             // check if it's possible to get to the bus stop before bus's departure time
@@ -700,14 +694,14 @@ public class BusConnection
             //don't calculate distance to the destination while calculating transfer's cost
             if (!isTransfer)
             {
-                cost = (int) duration.getSeconds() / 60 + (int) Math.ceil(((double) distanceToEndStop.get(endId) / 3600D) * 60D);
+                cost = (int) (duration.getSeconds() / 60) + (int) Math.ceil(((double) distanceToEndStop.get(endId) / 4000D) * 60D);
 
                 if (transfer != null) cost += transfer.cost;
 
                 if (currBestTrip == null || currBestTrip.cost > cost)
                 {
                     currBestTrip = this;
-                    walkingTimeMinutes = (int) Math.ceil(((double) distanceToEndStop.get(endId) / 3600D) * 60D);
+                    walkingTimeMinutes = (int) Math.ceil(((double) distanceToEndStop.get(endId) / 4000D) * 60D);
                 }
             }
             else
