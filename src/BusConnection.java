@@ -235,8 +235,6 @@ public class BusConnection
             endTime = "23:59:59";
         }
 
-        System.out.println(startTime + " " + endTime);
-
         String busStopsList = busStops.stream()
                 .map(String::valueOf)
                 .collect(Collectors.joining(", "));
@@ -279,7 +277,6 @@ public class BusConnection
                 .filter(el -> tripToTransfer.containsKey(el))
                 .filter(el -> !acceptedRoutes.contains(el))
                 .toList();
-        System.out.println(acceptedTransfers);
 
 
         for (int i = 0; i < acceptedRoutes.size(); i++)
@@ -296,7 +293,6 @@ public class BusConnection
             Trip trip = new Trip(transfer.endId, routeToEndStop.get(tripId), tripId, false);
             trip.setTransfer(transfer);
             trip.calculateCost();
-            if (trip.cost != Integer.MAX_VALUE ) System.out.println(trip.cost);
             trips.add(trip);
         }
     }
@@ -348,10 +344,7 @@ public class BusConnection
                     stops.add(stopId);
                     Trip transfer = new Trip(routeToStartStop.get(tripId), stopId, tripId, true);
                     transfer.calculateCost();
-//                    System.out.println(transfer.cost);
-//                    System.out.println(routeToStartStop.get(tripId));
-//                    System.out.println(stopId);
-//                    System.out.println(" ");
+
                     if (transfer.cost != Integer.MAX_VALUE) stopToTransfer.putIfAbsent(stopId, transfer);
 
                     // if current transfer is better than stored transfer then replace the transfer
@@ -385,7 +378,6 @@ public class BusConnection
 
 
         BusConnection y = x.createBusConnection(s1, e1, startTimeTest, endTimeTest);
-        //System.out.println(y.getBestTripArrrivalTime());
     }
 
     public BusConnection createBusConnection(Pair<Double, Double> s, Pair<Double, Double> e, String startTime, String endTime)
@@ -396,7 +388,6 @@ public class BusConnection
         while (!tripFound && searchLimitForTest <= 32)
         {
             BusConnection x;
-            System.out.println(searchLimitForTest);
             try
             {
                 x = new BusConnection(s, e, startTime, endTime, 4);
@@ -458,11 +449,7 @@ public class BusConnection
         {
             return false;
         }
-        System.out.println("currBestTrip: " + currBestTrip + " Start id: " + currBestTrip.startId + " End id: " + currBestTrip.endId);
-        System.out.println(currBestTrip.transfer);
-        System.out.println(stopToCoordinates.containsKey(currBestTrip.startId));
-        System.out.println(stopToCoordinates.containsKey(currBestTrip.endId));
-        System.out.println(currBestTrip.arrivalTimeSql.toLocalTime());
+        System.out.println("Arrival Time: " + currBestTrip.arrivalTimeSql.toLocalTime());
 
         // stopToCoordinates doesn't have keys of currBestTrip startId and endId
         ////////////////////////////////////////////////////////////////////////////////////////
@@ -602,6 +589,7 @@ public class BusConnection
 
         // Calculate the arrival time by adding the trip cost to the adjusted departure time
         LocalTime arrivalTime = adjustedDepartureTime.plusMinutes(currBestTrip.cost);
+        System.out.println("COST :" + currBestTrip.cost);
 
         // Format the arrival time
         DateTimeFormatter timeFormatter = DateTimeFormatter.ofPattern("HH:mm:ss");
@@ -668,7 +656,6 @@ public class BusConnection
             if (transfer != null)
             {
                 fixedTime = transfer.arrivalTimeSql.toLocalTime();
-                System.out.println(fixedTime);
             }
             else
             {
@@ -676,15 +663,10 @@ public class BusConnection
                         (int) Math.ceil(((double) distanceToStartStop.get(startId) / 3600D) * 60D));
             }
 
-
-            // System.out.println(departureTime + " " + fixedTime);
-            // System.out.println("End stop seq: " + departureTime + " Start stop seq: " + fixedTime);
-
             // check if it's possible to get to the bus stop before bus's departure time
             if (Duration.between(fixedTime, departureTime).isNegative() || endStopSeq < startStopSeq)
             {
                 cost = Integer.MAX_VALUE;
-                //System.out.println(transfer != null);
                 return;
             }
 
@@ -711,9 +693,6 @@ public class BusConnection
             {
                 cost = (int) duration.getSeconds() / 60;
             }
-
-
-            // System.out.println("Best trip: " + currBestTrip.cost + " Cost:" + cost);
         }
 
     }
