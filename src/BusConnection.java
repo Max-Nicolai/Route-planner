@@ -217,7 +217,7 @@ public class BusConnection
         LocalTime thresholdTime = LocalTime.parse("05:00:00", formatter);
         LocalTime ten = LocalTime.parse("21:59:59", formatter);
 
-        LocalTime eleven = LocalTime.parse("23:24:00", formatter);
+        LocalTime eleven = LocalTime.parse("23:00:00", formatter);
         String startTimeTemp = startTime;
 
         if (startLocalTime.isBefore(thresholdTime))
