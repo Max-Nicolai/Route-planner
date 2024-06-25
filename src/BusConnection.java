@@ -485,7 +485,7 @@ public class BusConnection
 
         displayPath(startWalk.first, true, true, false, true, 0, true);
         getTripPathAndDisplay(currBestTrip);
-        displayPath(endWalk.first, false, true, true, false, 2, true);
+        displayPath(endWalk.first, false, true, true, false, 3, true);
 
         System.out.println("The trip takes: " + currBestTrip.cost + " min");
 
@@ -524,48 +524,45 @@ public class BusConnection
         throw new IllegalStateException("Could not find shape id of specified trip");
     }
 
-    void getTripPathAndDisplay(Trip trip) throws SQLException
-    {
-        if (trip.transfer != null) getTripPathAndDisplay(trip.transfer);
-        // get shapeId, shapeDistTravelled of the starting bus stop
-        // get shapeDistTravelled of the ending bus stop
+    void getTripPathAndDisplay(Trip trip) throws SQLException {
+        getTripPathAndDisplay(trip, 1);
+    }
 
-        // query all shapes between shapeDistTravelled of the starting bus stop and
-        // shapeDistTravelled of the ending bus stop
+    void getTripPathAndDisplay(Trip trip, int segmentColor) throws SQLException {
+        ArrayList<Pair<Double, Double>> pathCoordinates = new ArrayList<>();
 
-        String query = "SELECT * FROM shapes s WHERE " + "s.shape_id = " + getShapeIdOfTrip(trip) +
-                " AND s.shape_dist_traveled " +
-                "BETWEEN " +
+        if (trip.transfer != null) {
+            getTripPathAndDisplay(trip.transfer, segmentColor);
+            segmentColor++; // Increment color for the next segment
+        }
+
+        // SQL Query to get shape data between the start and end stops
+        String query = "SELECT * FROM shapes s WHERE " +
+                "s.shape_id = " + getShapeIdOfTrip(trip) +
+                " AND s.shape_dist_traveled BETWEEN " +
                 "(SELECT s1.shape_dist_traveled FROM stop_times s1 WHERE stop_id = " + trip.startId +
-                " AND s1.trip_id = " + trip.tripId + " LIMIT 1) " +
-                "AND " +
+                " AND s1.trip_id = " + trip.tripId + " LIMIT 1) AND " +
                 "(SELECT s2.shape_dist_traveled FROM stop_times s2 WHERE stop_id = " + trip.endId +
                 " AND s2.trip_id = " + trip.tripId + " LIMIT 1) ORDER BY s.shape_dist_traveled";
-
-        // AND shape id equal to shape id in the best trip
 
         try (
                 Connection conn = DriverManager.getConnection(URL, USER, PASSWORD);
                 PreparedStatement ps = conn.prepareStatement(query);
-                ResultSet rs = ps.executeQuery())
-        {
-            while (rs.next())
-            {
+                ResultSet rs = ps.executeQuery()
+        ) {
+            while (rs.next()) {
                 double shapeLat = rs.getDouble("shape_pt_lat");
                 double shapeLon = rs.getDouble("shape_pt_lon");
-                Pair coordinates = new Pair(shapeLat, shapeLon);
+                Pair<Double, Double> coordinates = new Pair<>(shapeLat, shapeLon);
                 pathCoordinates.add(coordinates);
             }
         }
 
-        displayPath(pathCoordinates, true, true, true, true, 1, false);
+        displayPath(pathCoordinates, true, true, true, true, segmentColor, false);
     }
 
-
-    void displayPath(ArrayList<Pair<Double, Double>> coords, boolean showStart, boolean showStop, boolean isBusStop1, boolean isBusStop2, int color, boolean isStroked)
-    {
-        for (int i = 0; i < coords.size() - 1; i++)
-        {
+    void displayPath(ArrayList<Pair<Double, Double>> coords, boolean showStart, boolean showStop, boolean isBusStop1, boolean isBusStop2, int color, boolean isStroked) {
+        for (int i = 0; i < coords.size() - 1; i++) {
             boolean isFirstIndex = i == 0 ? true : false;
             boolean isLastIndex = i == coords.size() - 2 ? true : false;
             if (isFirstIndex) isFirstIndex = showStart;
@@ -576,7 +573,6 @@ public class BusConnection
                     coords.get(i).second,
                     coords.get(i + 1).first,
                     coords.get(i + 1).second, isFirstIndex, isLastIndex, isBusStop1, isBusStop2, color, isStroked);
-
         }
     }
 

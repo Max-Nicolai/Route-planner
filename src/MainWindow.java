@@ -5,6 +5,8 @@
  */
 import java.awt.*;
 import java.awt.BorderLayout;
+import java.text.SimpleDateFormat;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -41,6 +43,11 @@ public class MainWindow extends javax.swing.JFrame {
                 } catch (SQLException e) {
                         e.printStackTrace();
                 }
+        }
+
+        private String formatTime(Time time) {
+                SimpleDateFormat sdf = new SimpleDateFormat("HH:mm");
+                return sdf.format(time);
         }
 
         /**
@@ -389,9 +396,9 @@ public class MainWindow extends javax.swing.JFrame {
                                         " mins</html>";
                         informationLabel.setText(labelText);
                 } else if (selectedMode.equals("Bus mode (closest distance)")) {
-                        String labelText = "<html>Bus Departure time: " + departureTime.toString() +
-                                        " <br>Bus arrival time: " + arrivalTime.toString() +
-                                        " </html>";
+                        String labelText = "<html>Bus Departure time: " + formatTime(departureTime) +
+                                " <br>Bus arrival time: " + formatTime(arrivalTime) +
+                                " </html>";
                         informationLabel.setText(labelText);
                         
                         try {

@@ -137,8 +137,14 @@ public class MapViewer {
             roadPainter = new RoadPainter(newWaypoints, Color.GREEN, stroke);
         } else if (color == 1) {
             roadPainter = new RoadPainter(newWaypoints, Color.BLUE, stroke);
-        } else {
+        } else if (color == 2) {
+            roadPainter = new RoadPainter(newWaypoints, Color.RED, stroke);
+        } else if (color == 3){
             roadPainter = new RoadPainter(newWaypoints, Color.MAGENTA, stroke);
+        }
+        else {
+            // Default color in case of an unexpected value
+            roadPainter = new RoadPainter(newWaypoints, Color.BLACK, stroke);
         }
 
         // Add the new RoadPainter to the list
