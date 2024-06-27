@@ -397,9 +397,17 @@ public class MainWindow extends javax.swing.JFrame {
                                         " mins</html>";
                         informationLabel.setText(labelText);
                 } else if (selectedMode.equals("Bus mode (closest distance)")) {
+                                String labelText = "";
+                                informationLabel.setText(labelText);
+
                         try {
-                                DetailsLabel.setText(BusConnection.getTripDetails(BusConnection.currBestTrip, BusConnection.busInfo, BusConnection.startWalk, BusConnection.endWalk));
-                                
+                                String tripDetailsText = BusConnection.getTripDetails(
+                                        BusConnection.currBestTrip, 
+                                        BusConnection.busInfo, 
+                                        BusConnection.startWalk, 
+                                        BusConnection.endWalk
+                                        );
+                                        DetailsLabel.setText(tripDetailsText);
                         } catch (Exception ex) {
                                 JOptionPane.showMessageDialog(null, "Could not find a trip, if time is late, try setting it over midnight",
                                 "Error", JOptionPane.WARNING_MESSAGE);

@@ -585,15 +585,15 @@ public class BusConnection
         String formattedArrivalTime = arrivalTime.format(timeFormatter);
 
         String detailsText = "<html>"
-                + "<center>Details</center><br/>"
+                + "<center><u>Details</u></center><br/>"
                 + "Departure time <br/>" + adjustedDepartureTime + "<br/><br/>"
-                + "&#128694&nbsp;&nbsp;&nbsp; " + Math.round(startWalk2.second) + " meters<br/><br/>"//Walk distance to the station
+                + "&#128694&nbsp;&nbsp;&nbsp; " + Math.round(startWalk2.second) + "m ~ " + walkTo(startWalk2.second)  +" min<br/><br/>"//Walk distance to the station
                 + transferdispay(currBestTrip) //Transfer acts as the first bus if exist
-                + "Bus Departure:" + currBestTrip.departureTimeSql.toLocalTime() + "<br/>"//Bus Departure
+                + "&#128652&nbsp;Departs " + currBestTrip.departureTimeSql.toLocalTime() +"<br/>" //Bus Departure
                 + "&#128652&nbsp;&nbsp;&nbsp;" + busInfo.get(currBestTrip.tripId).busNumber + ": " + busInfo.get(currBestTrip.tripId).headsign + "<br/>"//Bus information
-                + "Bus Arrival:" + currBestTrip.arrivalTimeSql.toLocalTime().toString() + "<br/><br/>" //Bus Arrival
-                + "&#128694&nbsp;&nbsp;&nbsp; " + Math.round(endWalk2.second) + " meters<br/><br/>" //Walk from station to final destination
-                + "Arrival time: " + formattedArrivalTime + "<br/><br/>" //Final arrival time
+                + "&#128652&nbsp;Arrival " + currBestTrip.arrivalTimeSql.toLocalTime().toString() + "<br/><br/>" //Bus Arrival
+                + "&#128694&nbsp;&nbsp;&nbsp; " + Math.round(endWalk2.second)+ "m ~ " + walkTo(endWalk2.second)  +" min<br/><br/>" //Walk from station to final destination
+                + "Arrival time: <br/>" + formattedArrivalTime + "<br/><br/>" //Final arrival time
                 + "&#128339&nbsp;&nbsp;&nbsp;" + tripCost + " min<br/>" //Whole Trip Duration          
                 + "</html>";
 
@@ -617,9 +617,9 @@ public class BusConnection
     private static String transferdispay(Trip trip) {
         if (trip.transfer != null) {
             return
-               "Bus Departure:" + currBestTrip.transfer.departureTimeSql.toLocalTime().toString() + "<br/>"// Bus Departure
-                + "&#128652&nbsp;&nbsp;&nbsp;" + currBestTrip.transfer.busNumber + ": " + currBestTrip.transfer.headSign + "<br/>"//Transit Bus information
-                + "Bus Arrival:" + currBestTrip.transfer.arrivalTimeSql.toLocalTime().toString() + "<br/><br/>";// Bus Arrival
+               "&#128652&nbsp;Departs " + currBestTrip.transfer.departureTimeSql.toLocalTime().toString() + "<br/>"// Bus Departure
+                + "&#128652&nbsp;" + currBestTrip.transfer.busNumber + ": " + currBestTrip.transfer.headSign + "<br/>"//Transit Bus information
+                + "&#128652&nbsp;Arrival " + currBestTrip.transfer.arrivalTimeSql.toLocalTime().toString() + "<br/><br/>";// Bus Arrival
         }
         return "";
     }

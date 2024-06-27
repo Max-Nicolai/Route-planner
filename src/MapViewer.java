@@ -130,12 +130,12 @@ public class MapViewer {
         } else {
             stroke = new BasicStroke(2); // Solid line
         }
-        final Color Dark_green = new Color(21,150,32);
+        final Color Dark_Black = new Color(13,13,13);
 
         // Create a new RoadPainter for this segment
         RoadPainter roadPainter;
         if (color == 0) {
-            roadPainter = new RoadPainter(newWaypoints, Dark_green, stroke);
+            roadPainter = new RoadPainter(newWaypoints, Dark_Black, stroke);
         } else if (color == 1) {
             roadPainter = new RoadPainter(newWaypoints, Color.BLUE, stroke);
         } else if (color == 2) {
