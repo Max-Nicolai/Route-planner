@@ -83,18 +83,19 @@ public class MainWindow extends javax.swing.JFrame {
                 DetailsLabel.setBackground(new java.awt.Color(10, 10, 10));
                 DetailsLabel.setFont(new java.awt.Font("Segoe UI", 1, 24)); // NOI18N
                 DetailsLabel.setForeground(new java.awt.Color(242, 242, 242));
-                DetailsLabel.setText("               Details:");
+                DetailsLabel.setText("             Details");
                 DetailsLabel.setVerticalAlignment(javax.swing.SwingConstants.TOP);
                 DetailsLabel.setAutoscrolls(true);
-                DetailsLabel.setHorizontalTextPosition(javax.swing.SwingConstants.LEFT);
-        
+                DetailsLabel.setHorizontalAlignment(javax.swing.SwingConstants.LEFT); // Align text to the left
+                DetailsLabel.setHorizontalTextPosition(javax.swing.SwingConstants.LEFT); // Ensure text position is also left
+
                 javax.swing.GroupLayout jPanel1Layout = new javax.swing.GroupLayout(jPanel1);
                 jPanel1.setLayout(jPanel1Layout);
                 jPanel1Layout.setHorizontalGroup(
                     jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                     .addGroup(jPanel1Layout.createSequentialGroup()
                         .addContainerGap()
-                        .addComponent(DetailsLabel, javax.swing.GroupLayout.DEFAULT_SIZE, 282, Short.MAX_VALUE)
+                        .addComponent(DetailsLabel, javax.swing.GroupLayout.DEFAULT_SIZE, 252, Short.MAX_VALUE)
                         .addContainerGap())
                 );
                 jPanel1Layout.setVerticalGroup(
@@ -396,11 +397,6 @@ public class MainWindow extends javax.swing.JFrame {
                                         " mins</html>";
                         informationLabel.setText(labelText);
                 } else if (selectedMode.equals("Bus mode (closest distance)")) {
-                        String labelText = "<html>Bus Departure time: " + formatTime(departureTime) +
-                                " <br>Bus arrival time: " + formatTime(arrivalTime) +
-                                " </html>";
-                        informationLabel.setText(labelText);
-                        
                         try {
                                 DetailsLabel.setText(BusConnection.getTripDetails(BusConnection.currBestTrip, BusConnection.busInfo, BusConnection.startWalk, BusConnection.endWalk));
                                 
