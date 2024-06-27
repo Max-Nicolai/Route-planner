@@ -129,8 +129,8 @@ public class MainWindow extends javax.swing.JFrame {
                         }
                 });
 
-                firstPostcodeField.setText("6212GK");
-                secondPostcodeField.setText("6229TB");
+                // firstPostcodeField.setText("6212GK");
+                // secondPostcodeField.setText("6229TB");
 
                 mode_combo.setModel(new javax.swing.DefaultComboBoxModel<>(
                                 new String[] { "Bus mode (closest distance)", "Exact path mode", }));
