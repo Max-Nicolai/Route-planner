@@ -593,7 +593,7 @@ public class BusConnection
                 + "&#128652&nbsp;&nbsp;&nbsp;" + busInfo.get(currBestTrip.tripId).busNumber + ": " + busInfo.get(currBestTrip.tripId).headsign + "<br/>"//Bus information
                 + "&#128652&nbsp;Arrival " + currBestTrip.arrivalTimeSql.toLocalTime().toString() + "<br/><br/>" //Bus Arrival
                 + "&#128694&nbsp;&nbsp;&nbsp; " + Math.round(endWalk2.second)+ "m ~ " + walkTo(endWalk2.second)  +" min<br/><br/>" //Walk from station to final destination
-                + "Arrival time: <br/>" + formattedArrivalTime + "<br/><br/>" //Final arrival time
+                + "Arrival time <br/>" + formattedArrivalTime + "<br/><br/>" //Final arrival time
                 + "&#128339&nbsp;&nbsp;&nbsp;" + tripCost + " min<br/>" //Whole Trip Duration          
                 + "</html>";
 
