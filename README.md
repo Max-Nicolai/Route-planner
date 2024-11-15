@@ -1,6 +1,21 @@
 # Transitor routing application
 
-Transitor app allows to calculate the distance between any two postcode within Maastricht and time it would take to traverse this distance.
+Transitor a
+
+## Dependencies
+
+commons-csv-1.8.jar
+commons-logging-1.1.3.jar
+dotenv-java-2.2.0.jar
+gson-2.10.1.jar
+jackson-annotations-2.17.1.jar
+jackson-core-2.17.1.jar
+jackson-databind-2.17.1.jar
+jcommon-1.0.23.jar
+jfreechart-1.5.3.jar
+junit-platform-console-standalone-1.11.0-M2.jar
+jxmapviewer2-2.5.jar
+mysql-connector-j-8.4.0.jar
 
 ## How to run it
 
